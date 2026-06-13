@@ -12,6 +12,7 @@ const PUBLIC_PATHS = [
   "/gemstone",
   "/recommend",
   "/about",
+  "/user",
 ];
 
 function isPublicPath(pathname) {

@@ -1,0 +1,399 @@
+---
+import PublicLayout from '../../layouts/PublicLayout.astro';
+import api from '../../utils/api';
+
+let errorMessage = '';
+
+if (Astro.request.method === 'POST') {
+  try {
+    const data = await Astro.request.formData();
+    const name = data.get('name')?.toString().trim() || '';
+    const email = data.get('email')?.toString().trim() || '';
+    const password = data.get('password')?.toString().trim() || '';
+    const dob = data.get('dob')?.toString() || '';
+    const gender = data.get('gender')?.toString() || 'Male';
+    const weight = data.get('weight')?.toString().trim() || '';
+    const tobHour = data.get('tobHour')?.toString() || '12';
+    const tobMinute = data.get('tobMinute')?.toString() || '00';
+    const tobAmpm = data.get('tobAmpm')?.toString() || 'PM';
+    const pob = data.get('pob')?.toString().trim() || '';
+
+    if (!name || !email || !password || !dob) {
+      errorMessage = 'Please fill out all required fields.';
+    } else {
+      // Connect to CRM / Backend recommendation to register client record
+      const fullTob = `${tobHour}:${tobMinute} ${tobAmpm}`;
+      try {
+        await api.post('/api/recommend', { 
+          name, 
+          dob,
+          email,
+          phone: '',
+          gender,
+          weight,
+          tob: fullTob,
+          pob
+        });
+      } catch (err) {
+        console.error("Auto-syncing registered client to CRM failed:", err);
+      }
+
+      // Set session cookies
+      Astro.cookies.set('client_session', encodeURIComponent(name), {
+        path: '/',
+        maxAge: 60 * 60 * 24 * 30
+      });
+      Astro.cookies.set('client_email', encodeURIComponent(email), {
+        path: '/',
+        maxAge: 60 * 60 * 24 * 30
+      });
+      Astro.cookies.set('client_dob', encodeURIComponent(dob), {
+        path: '/',
+        maxAge: 60 * 60 * 24 * 30
+      });
+
+      return Astro.redirect('/user/dashboard?signup_success=true');
+    }
+  } catch (err) {
+    errorMessage = 'An error occurred during signup. Please try again.';
+  }
+}
+---
+
+<PublicLayout title="User Signup — AstraGem" description="Create an AstraGem account to store gemstone recommendations and purchase authentic gems.">
+  <!-- Flatpickr Datepicker CDN Stylesheet and JS -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css" />
+  <script src="https://cdn.jsdelivr.net/npm/flatpickr" is:inline></script>
+
+  <main class="min-h-screen py-16 px-4 md:px-6 bg-slate-50 flex items-center justify-center">
+    <div class="w-full max-w-[550px] bg-white border border-slate-200 rounded-xl shadow-md p-6 md:p-8">
+      
+      <!-- Logo/Title -->
+      <div class="text-center mb-8">
+        <div class="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-indigo-700 text-white mb-3 shadow">
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275Z"/></svg>
+        </div>
+        <h1 class="font-serif text-2xl font-bold text-slate-900">Create an AstraGem Account</h1>
+        <p class="text-xs text-slate-500 mt-1.5">Sign up to get personalized calculations & purchase gemstones</p>
+      </div>
+
+      {errorMessage && (
+        <div class="mb-6 p-4 bg-red-50 border border-red-200 text-red-700 text-sm font-medium rounded-lg flex items-start gap-2">
+          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 mt-0.5"><circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/></svg>
+          <p>{errorMessage}</p>
+        </div>
+      )}
+
+      <!-- Registration Form -->
+      <form method="POST" id="signup-form" class="space-y-4" novalidate>
+        
+        <!-- Name -->
+        <div>
+          <label for="name" class="block text-xs font-bold text-slate-700 mb-1.5">Full Name *</label>
+          <input 
+            type="text" 
+            id="name" 
+            name="name" 
+            required 
+            placeholder="Your Full Name"
+            class="w-full px-3 h-10 border border-slate-300 rounded focus:border-indigo-600 focus:ring-1 focus:ring-indigo-600 focus:outline-none text-sm"
+          />
+          <p id="name-error" class="hidden mt-1 text-xs text-red-600 font-medium">Please enter your name.</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <!-- Email -->
+          <div>
+            <label for="email" class="block text-xs font-bold text-slate-700 mb-1.5">Email Address *</label>
+            <input 
+              type="email" 
+              id="email" 
+              name="email" 
+              required 
+              placeholder="you@example.com"
+              class="w-full px-3 h-10 border border-slate-300 rounded focus:border-indigo-600 focus:ring-1 focus:ring-indigo-600 focus:outline-none text-sm"
+            />
+            <p id="email-error" class="hidden mt-1 text-xs text-red-600 font-medium">Please enter a valid email.</p>
+          </div>
+
+          <!-- Password -->
+          <div>
+            <label for="password" class="block text-xs font-bold text-slate-700 mb-1.5">Password *</label>
+            <input 
+              type="password" 
+              id="password" 
+              name="password" 
+              required 
+              placeholder="Choose a password"
+              class="w-full px-3 h-10 border border-slate-300 rounded focus:border-indigo-600 focus:ring-1 focus:ring-indigo-600 focus:outline-none text-sm"
+            />
+            <p id="password-error" class="hidden mt-1 text-xs text-red-600 font-medium">Please enter a password (min. 6 chars).</p>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <!-- Birth Date -->
+          <div>
+            <label for="dob" class="block text-xs font-bold text-slate-700 mb-1.5">Birth Date *</label>
+            <input 
+              type="text" 
+              id="dob" 
+              name="dob" 
+              required
+              placeholder="Select Birth Date"
+              class="w-full px-3 h-10 border border-slate-300 rounded focus:border-indigo-600 focus:ring-1 focus:ring-indigo-600 focus:outline-none text-sm font-mono"
+            />
+            <p id="dob-error" class="hidden mt-1 text-xs text-red-600 font-medium">Please select your date of birth.</p>
+          </div>
+
+          <!-- Gender -->
+          <div>
+            <label for="gender" class="block text-xs font-bold text-slate-700 mb-1.5">Gender *</label>
+            <select 
+              id="gender" 
+              name="gender" 
+              required
+              class="w-full px-3 h-10 border border-slate-300 rounded bg-white text-sm focus:border-indigo-600 focus:outline-none"
+            >
+              <option value="Male">Male</option>
+              <option value="Female">Female</option>
+              <option value="Other">Other</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <!-- Body Weight -->
+          <div>
+            <label for="weight" class="block text-xs font-bold text-slate-700 mb-1.5">Body Weight (in kg)</label>
+            <input 
+              type="number" 
+              id="weight" 
+              name="weight" 
+              placeholder="e.g. 70"
+              class="w-full px-3 h-10 border border-slate-300 rounded focus:border-indigo-600 focus:ring-1 focus:ring-indigo-600 focus:outline-none text-sm"
+            />
+            <p id="weight-error" class="hidden mt-1 text-xs text-red-600 font-medium">Please enter a valid weight.</p>
+          </div>
+
+          <!-- Birth Place -->
+          <div>
+            <label for="pob" class="block text-xs font-bold text-slate-700 mb-1.5">Birth Place</label>
+            <input 
+              type="text" 
+              id="pob" 
+              name="pob" 
+              placeholder="e.g. Delhi, India"
+              class="w-full px-3 h-10 border border-slate-300 rounded focus:border-indigo-600 focus:ring-1 focus:ring-indigo-600 focus:outline-none text-sm"
+            />
+          </div>
+        </div>
+
+        <!-- Birth Time -->
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1.5">Birth Time</label>
+          <div class="flex gap-2">
+            <select 
+              id="tob-hour" 
+              name="tobHour" 
+              class="flex-1 px-2 h-10 border border-slate-300 rounded bg-white text-sm focus:outline-none"
+            >
+              {Array.from({ length: 12 }, (_, i) => (i + 1).toString().padStart(2, '0')).map(h => (
+                <option value={h}>{h}</option>
+              ))}
+            </select>
+            <select 
+              id="tob-minute" 
+              name="tobMinute" 
+              class="flex-1 px-2 h-10 border border-slate-300 rounded bg-white text-sm focus:outline-none"
+            >
+              {Array.from({ length: 60 }, (_, i) => i.toString().padStart(2, '0')).map(m => (
+                <option value={m}>{m}</option>
+              ))}
+            </select>
+            <select 
+              id="tob-ampm" 
+              name="tobAmpm" 
+              class="px-2 h-10 border border-slate-300 rounded bg-white text-sm focus:outline-none"
+            >
+              <option value="AM">AM</option>
+              <option value="PM" selected>PM</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="pt-4">
+          <button 
+            type="submit" 
+            id="submit-btn"
+            class="w-full h-11 bg-indigo-700 hover:bg-indigo-800 text-white font-semibold text-sm rounded shadow transition-colors cursor-pointer flex items-center justify-center gap-2"
+          >
+            <span>Register & Log In</span>
+          </button>
+        </div>
+
+        <div class="text-center pt-2">
+          <span class="text-xs text-slate-500">Already have an account?</span>
+          <a href="/user/login" class="text-xs font-bold text-indigo-700 hover:underline ml-1">Log In here</a>
+        </div>
+
+      </form>
+    </div>
+  </main>
+</PublicLayout>
+
+<style is:global>
+  /* Custom Flatpickr overrides for user page */
+  .flatpickr-calendar {
+    background: #ffffff !important;
+    border: 1px solid #cbd5e1 !important;
+    box-shadow: 0 10px 25px -5px rgba(99, 102, 241, 0.1) !important;
+    border-radius: 12px !important;
+  }
+  .flatpickr-months {
+    background: #4f46e5 !important;
+    border-top-left-radius: 12px !important;
+    border-top-right-radius: 12px !important;
+    padding: 8px 0 !important;
+  }
+  .flatpickr-months .flatpickr-month {
+    color: #ffffff !important;
+    fill: #ffffff !important;
+  }
+  .flatpickr-current-month {
+    color: #ffffff !important;
+  }
+  .flatpickr-weekdays {
+    background: #4f46e5 !important;
+  }
+  span.flatpickr-weekday {
+    background: #4f46e5 !important;
+    color: rgba(255, 255, 255, 0.9) !important;
+  }
+  .flatpickr-day.selected {
+    background: #4f46e5 !important;
+    border-color: #4f46e5 !important;
+  }
+</style>
+
+<script>
+  (() => {
+    const form = document.getElementById('signup-form') as HTMLFormElement | null;
+    const nameInput = document.getElementById('name') as HTMLInputElement | null;
+    const emailInput = document.getElementById('email') as HTMLInputElement | null;
+    const passwordInput = document.getElementById('password') as HTMLInputElement | null;
+    const dobInput = document.getElementById('dob') as HTMLInputElement | null;
+    const weightInput = document.getElementById('weight') as HTMLInputElement | null;
+
+    const nameError = document.getElementById('name-error');
+    const emailError = document.getElementById('email-error');
+    const passwordError = document.getElementById('password-error');
+    const dobError = document.getElementById('dob-error');
+    const weightError = document.getElementById('weight-error');
+
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+    // Initialize Flatpickr
+    let fpInstance: any = null;
+    const globalFlatpickr = (window as any).flatpickr;
+    if (typeof globalFlatpickr !== 'undefined' && dobInput) {
+      fpInstance = globalFlatpickr(dobInput, {
+        dateFormat: 'Y-m-d',
+        altInput: true,
+        altFormat: 'd-m-Y',
+        allowInput: true,
+      });
+    }
+
+    form?.addEventListener('submit', (e) => {
+      let valid = true;
+
+      // Validate Name
+      if (!nameInput?.value.trim()) {
+        nameError?.classList.remove('hidden');
+        nameInput?.classList.add('border-red-500');
+        valid = false;
+      } else {
+        nameError?.classList.add('hidden');
+        nameInput?.classList.remove('border-red-500');
+      }
+
+      // Validate Email
+      if (!emailInput?.value.trim() || !emailRegex.test(emailInput.value.trim())) {
+        emailError?.classList.remove('hidden');
+        emailInput?.classList.add('border-red-500');
+        valid = false;
+      } else {
+        emailError?.classList.add('hidden');
+        emailInput?.classList.remove('border-red-500');
+      }
+
+      // Validate Password
+      if (!passwordInput?.value || passwordInput.value.length < 6) {
+        passwordError?.classList.remove('hidden');
+        passwordInput?.classList.add('border-red-500');
+        valid = false;
+      } else {
+        passwordError?.classList.add('hidden');
+        passwordInput?.classList.remove('border-red-500');
+      }
+
+      // Validate DOB
+      if (!dobInput?.value) {
+        dobError?.classList.remove('hidden');
+        if (fpInstance && fpInstance.altInput) {
+          fpInstance.altInput.classList.add('border-red-500');
+        } else {
+          dobInput?.classList.add('border-red-500');
+        }
+        valid = false;
+      } else {
+        dobError?.classList.add('hidden');
+        if (fpInstance && fpInstance.altInput) {
+          fpInstance.altInput.classList.remove('border-red-500');
+        } else {
+          dobInput?.classList.remove('border-red-500');
+        }
+      }
+
+      // Validate Weight
+      if (weightInput?.value && (isNaN(Number(weightInput.value)) || Number(weightInput.value) <= 0)) {
+        weightError?.classList.remove('hidden');
+        weightInput.classList.add('border-red-500');
+        valid = false;
+      } else {
+        weightError?.classList.add('hidden');
+        weightInput?.classList.remove('border-red-500');
+      }
+
+      if (!valid) {
+        e.preventDefault();
+        return;
+      }
+
+      // Save user profile and password in localStorage
+      const users = JSON.parse(localStorage.getItem('astra_users') || '[]');
+      const userProfile = {
+        name: nameInput?.value.trim(),
+        email: emailInput?.value.trim().toLowerCase(),
+        password: passwordInput?.value,
+        dob: dobInput?.value,
+        gender: (document.getElementById('gender') as HTMLSelectElement)?.value || 'Male',
+        weight: weightInput?.value || '70',
+        tob: `${(document.getElementById('tob-hour') as HTMLSelectElement)?.value || '12'}:${(document.getElementById('tob-minute') as HTMLSelectElement)?.value || '00'} ${(document.getElementById('tob-ampm') as HTMLSelectElement)?.value || 'PM'}`,
+        pob: (document.getElementById('pob') as HTMLInputElement)?.value.trim() || 'Unknown'
+      };
+
+      // Check if user already exists
+      const existingIdx = users.findIndex((u: any) => u.email === userProfile.email);
+      if (existingIdx >= 0) {
+        users[existingIdx] = userProfile;
+      } else {
+        users.push(userProfile);
+      }
+
+      localStorage.setItem('astra_users', JSON.stringify(users));
+      localStorage.setItem('astra_current_user', JSON.stringify(userProfile));
+    });
+  })();
+</script>

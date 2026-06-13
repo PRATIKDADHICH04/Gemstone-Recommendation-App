@@ -1,0 +1,184 @@
+---
+import PublicLayout from '../../layouts/PublicLayout.astro';
+
+let errorMessage = '';
+
+if (Astro.request.method === 'POST') {
+  try {
+    const data = await Astro.request.formData();
+    const email = data.get('email')?.toString().trim() || '';
+    const name = data.get('name')?.toString().trim() || '';
+    const dob = data.get('dob')?.toString().trim() || '';
+
+    if (!email || !name || !dob) {
+      errorMessage = 'Authentication failed. Please verify credentials.';
+    } else {
+      // Set session cookies
+      Astro.cookies.set('client_session', encodeURIComponent(name), {
+        path: '/',
+        maxAge: 60 * 60 * 24 * 30
+      });
+      Astro.cookies.set('client_email', encodeURIComponent(email), {
+        path: '/',
+        maxAge: 60 * 60 * 24 * 30
+      });
+      Astro.cookies.set('client_dob', encodeURIComponent(dob), {
+        path: '/',
+        maxAge: 60 * 60 * 24 * 30
+      });
+
+      return Astro.redirect('/user/dashboard?login_success=true');
+    }
+  } catch (err) {
+    errorMessage = 'An error occurred. Please try again.';
+  }
+}
+---
+
+<PublicLayout title="User Login — AstraGem" description="Access your personalized gemstone recommendation dashboard and order history.">
+  <main class="min-h-screen py-16 px-4 md:px-6 bg-slate-50 flex items-center justify-center">
+    <div class="w-full max-w-[420px] bg-white border border-slate-200 rounded-xl shadow-md p-6 md:p-8">
+      
+      <!-- Logo/Title -->
+      <div class="text-center mb-8">
+        <div class="inline-flex h-10 w-10 items-center justify-center rounded-lg bg-indigo-700 text-white mb-3 shadow">
+          <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275Z"/></svg>
+        </div>
+        <h1 class="font-serif text-2xl font-bold text-slate-900">User Login</h1>
+        <p class="text-xs text-slate-500 mt-1.5">Access your gemstone dashboard & purchase history</p>
+      </div>
+
+      <!-- Error Message Banner -->
+      <div id="local-error-card" class="hidden mb-6 p-4 bg-red-50 border border-red-200 text-red-700 text-sm font-medium rounded-lg flex items-start gap-2">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 mt-0.5"><circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/></svg>
+        <p id="local-error-message"></p>
+      </div>
+
+      <!-- Login Form -->
+      <form method="POST" id="login-form" class="space-y-4" novalidate>
+        
+        <!-- Hidden fields to pass details from localStorage -->
+        <input type="hidden" name="name" id="hidden-name" />
+        <input type="hidden" name="dob" id="hidden-dob" />
+
+        <!-- Email -->
+        <div>
+          <label for="email" class="block text-xs font-bold text-slate-700 mb-1.5">Email Address</label>
+          <input 
+            type="email" 
+            id="email" 
+            name="email" 
+            required 
+            placeholder="you@example.com"
+            class="w-full px-3 h-10 border border-slate-300 rounded focus:border-indigo-600 focus:ring-1 focus:ring-indigo-600 focus:outline-none text-sm bg-white"
+          />
+          <p id="email-error" class="hidden mt-1 text-xs text-red-600 font-medium">Please enter a valid email.</p>
+        </div>
+
+        <!-- Password -->
+        <div>
+          <label for="password" class="block text-xs font-bold text-slate-700 mb-1.5">Password</label>
+          <input 
+            type="password" 
+            id="password" 
+            name="password" 
+            required 
+            placeholder="••••••••"
+            class="w-full px-3 h-10 border border-slate-300 rounded focus:border-indigo-600 focus:ring-1 focus:ring-indigo-600 focus:outline-none text-sm bg-white"
+          />
+          <p id="password-error" class="hidden mt-1 text-xs text-red-600 font-medium">Please enter your password.</p>
+        </div>
+
+        <div class="pt-2">
+          <button 
+            type="submit" 
+            id="submit-btn"
+            class="w-full h-10 bg-indigo-700 hover:bg-indigo-800 text-white font-semibold text-sm rounded shadow transition-colors cursor-pointer flex items-center justify-center gap-1.5"
+          >
+            <span>Log In</span>
+          </button>
+        </div>
+
+        <div class="text-center pt-2">
+          <span class="text-xs text-slate-500">New to AstraGem?</span>
+          <a href="/user/signup" class="text-xs font-bold text-indigo-700 hover:underline ml-1">Create an account</a>
+        </div>
+
+        <div class="text-center pt-4 border-t border-slate-100">
+          <a href="/login" class="text-xs text-slate-400 hover:text-indigo-600 transition-colors">
+            Astrologer / Admin Login panel
+          </a>
+        </div>
+
+      </form>
+    </div>
+  </main>
+</PublicLayout>
+
+<script>
+  (() => {
+    const form = document.getElementById('login-form') as HTMLFormElement | null;
+    const emailInput = document.getElementById('email') as HTMLInputElement | null;
+    const passwordInput = document.getElementById('password') as HTMLInputElement | null;
+    const hiddenName = document.getElementById('hidden-name') as HTMLInputElement | null;
+    const hiddenDob = document.getElementById('hidden-dob') as HTMLInputElement | null;
+
+    const emailError = document.getElementById('email-error');
+    const passwordError = document.getElementById('password-error');
+    const localErrorCard = document.getElementById('local-error-card');
+    const localErrorMessage = document.getElementById('local-error-message');
+
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+    form?.addEventListener('submit', (e) => {
+      e.preventDefault();
+      localErrorCard?.classList.add('hidden');
+
+      let valid = true;
+
+      // Validate Email
+      if (!emailInput?.value.trim() || !emailRegex.test(emailInput.value.trim())) {
+        emailError?.classList.remove('hidden');
+        emailInput?.classList.add('border-red-500');
+        valid = false;
+      } else {
+        emailError?.classList.add('hidden');
+        emailInput?.classList.remove('border-red-500');
+      }
+
+      // Validate Password
+      if (!passwordInput?.value) {
+        passwordError?.classList.remove('hidden');
+        passwordInput?.classList.add('border-red-500');
+        valid = false;
+      } else {
+        passwordError?.classList.add('hidden');
+        passwordInput?.classList.remove('border-red-500');
+      }
+
+      if (!valid) return;
+
+      const email = emailInput.value.trim().toLowerCase();
+      const password = passwordInput.value;
+
+      // Match user inside LocalStorage
+      const users = JSON.parse(localStorage.getItem('astra_users') || '[]');
+      const user = users.find((u: any) => u.email === email && u.password === password);
+
+      if (user) {
+        // Set name and dob hidden fields
+        if (hiddenName) hiddenName.value = user.name;
+        if (hiddenDob) hiddenDob.value = user.dob;
+        // Save current session profile
+        localStorage.setItem('astra_current_user', JSON.stringify(user));
+        // Continue form post request
+        form.submit();
+      } else {
+        if (localErrorMessage && localErrorCard) {
+          localErrorMessage.textContent = 'Invalid email or password. Please try again.';
+          localErrorCard.classList.remove('hidden');
+        }
+      }
+    });
+  })();
+</script>

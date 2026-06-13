@@ -1,0 +1,451 @@
+---
+import PublicLayout from '../../layouts/PublicLayout.astro';
+
+// Read customer session cookie
+const clientSessionCookie = Astro.cookies.get('client_session');
+const clientEmailCookie = Astro.cookies.get('client_email');
+
+const clientName = clientSessionCookie?.value ? decodeURIComponent(clientSessionCookie.value) : '';
+const clientEmail = clientEmailCookie?.value ? decodeURIComponent(clientEmailCookie.value) : '';
+
+// Retrieve gemstone details from query params
+const { searchParams } = Astro.url;
+const gemstone = searchParams.get('gemstone') || 'Vedic Gemstone';
+const price = searchParams.get('price') || '199';
+const file = searchParams.get('file') || 'ruby.svg';
+---
+
+<PublicLayout title="Checkout — AstraGem" description="Secure payment page for certified energized gemstones.">
+  <main class="min-h-screen py-16 px-4 md:px-6 bg-slate-50">
+    <div class="max-w-4xl mx-auto grid grid-cols-1 md:grid-cols-12 gap-8 items-start relative">
+      
+      <!-- Checkout Success Modal/Card (Hidden by default) -->
+      <div id="success-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-sm">
+        <div class="bg-white border border-slate-200 rounded-2xl max-w-md w-full p-8 text-center shadow-2xl animate-[slide-up_0.4s_ease-out_both] space-y-5">
+          <div class="h-16 w-16 bg-emerald-50 text-emerald-600 rounded-full flex items-center justify-center mx-auto border border-emerald-100">
+            <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+          </div>
+          <div>
+            <h2 class="font-serif text-2xl font-bold text-slate-900">Order Placed Successfully!</h2>
+            <p class="text-xs text-slate-500 mt-2">
+              Your {gemstone} is registered for planetary energizing. We will notify you when the energizing rituals are completed.
+            </p>
+          </div>
+          <div class="bg-slate-50 border border-slate-100 rounded-xl p-4 text-left space-y-2">
+            <div class="flex justify-between text-xs font-mono">
+              <span class="text-slate-400">Order ID:</span>
+              <span class="font-bold text-slate-800" id="success-order-id">AG-128472</span>
+            </div>
+            <div class="flex justify-between text-xs font-mono">
+              <span class="text-slate-400">Gemstone:</span>
+              <span class="font-bold text-slate-800">{gemstone}</span>
+            </div>
+            <div class="flex justify-between text-xs font-mono">
+              <span class="text-slate-400">Shipment Status:</span>
+              <span class="font-bold text-blue-700">🚚 In Poojan Queue</span>
+            </div>
+          </div>
+          <div class="pt-2">
+            <a 
+              href="/user/dashboard" 
+              class="w-full inline-flex h-11 bg-indigo-700 hover:bg-indigo-800 text-white font-semibold text-xs rounded-lg shadow items-center justify-center transition-colors"
+            >
+              Return to User Dashboard
+            </a>
+          </div>
+        </div>
+      </div>
+
+      <!-- Payment Processing Loader (Hidden by default) -->
+      <div id="payment-processing" class="hidden fixed inset-0 z-50 flex flex-col items-center justify-center bg-slate-900/60 backdrop-blur-sm text-white space-y-4">
+        <svg class="animate-spin h-10 w-10 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+          <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+          <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+        </svg>
+        <div class="text-center">
+          <p class="font-semibold text-sm">Verifying with secure banking gateway...</p>
+          <p class="text-[10px] text-slate-400 mt-1">Please do not close or refresh this page.</p>
+        </div>
+      </div>
+
+      <!-- Left Side: Forms (8 cols) -->
+      <div class="md:col-span-8 space-y-6">
+        
+        <!-- Cart info / Form card -->
+        <div class="bg-white border border-slate-200 rounded-xl shadow-sm p-6 md:p-8">
+          
+          <h2 class="font-serif text-xl font-bold text-slate-900 mb-6 pb-3 border-b border-slate-100">
+            Secure Checkout
+          </h2>
+
+          <form id="checkout-form" class="space-y-6" novalidate>
+            
+            <!-- Delivery Info -->
+            <div class="space-y-4">
+              <h3 class="text-xs font-bold text-slate-400 uppercase tracking-widest border-l-2 border-indigo-700 pl-2">
+                1. Delivery & Shipping Information
+              </h3>
+              
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div>
+                  <label for="name" class="block text-xs font-bold text-slate-700 mb-1.5">Recipient Name *</label>
+                  <input 
+                    type="text" 
+                    id="name" 
+                    required 
+                    value={clientName}
+                    placeholder="Full Name"
+                    class="w-full px-3 h-10 border border-slate-300 rounded focus:border-indigo-600 focus:outline-none text-sm bg-slate-50/50"
+                  />
+                </div>
+                <div>
+                  <label for="email" class="block text-xs font-bold text-slate-700 mb-1.5">Email Address *</label>
+                  <input 
+                    type="email" 
+                    id="email" 
+                    required 
+                    value={clientEmail}
+                    placeholder="email@example.com"
+                    class="w-full px-3 h-10 border border-slate-300 rounded focus:border-indigo-600 focus:outline-none text-sm bg-slate-50/50"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label for="address" class="block text-xs font-bold text-slate-700 mb-1.5">Street Address *</label>
+                <input 
+                  type="text" 
+                  id="address" 
+                  required 
+                  placeholder="Apartment, suite, unit, building, street, etc."
+                  class="w-full px-3 h-10 border border-slate-300 rounded focus:border-indigo-600 focus:outline-none text-sm"
+                />
+                <p id="address-error" class="hidden mt-1 text-xs text-red-600 font-medium">Please enter your shipping address.</p>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div>
+                  <label for="city" class="block text-xs font-bold text-slate-700 mb-1.5">City *</label>
+                  <input 
+                    type="text" 
+                    id="city" 
+                    required 
+                    placeholder="New Delhi"
+                    class="w-full px-3 h-10 border border-slate-300 rounded focus:border-indigo-600 focus:outline-none text-sm"
+                  />
+                  <p id="city-error" class="hidden mt-1 text-xs text-red-600 font-medium">Please enter city.</p>
+                </div>
+                <div>
+                  <label for="state" class="block text-xs font-bold text-slate-700 mb-1.5">State *</label>
+                  <input 
+                    type="text" 
+                    id="state" 
+                    required 
+                    placeholder="Delhi"
+                    class="w-full px-3 h-10 border border-slate-300 rounded focus:border-indigo-600 focus:outline-none text-sm"
+                  />
+                  <p id="state-error" class="hidden mt-1 text-xs text-red-600 font-medium">Please enter state.</p>
+                </div>
+                <div>
+                  <label for="zip" class="block text-xs font-bold text-slate-700 mb-1.5">ZIP / Postal Code *</label>
+                  <input 
+                    type="text" 
+                    id="zip" 
+                    required 
+                    placeholder="110001"
+                    class="w-full px-3 h-10 border border-slate-300 rounded focus:border-indigo-600 focus:outline-none text-sm font-mono"
+                  />
+                  <p id="zip-error" class="hidden mt-1 text-xs text-red-600 font-medium">Please enter ZIP.</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Payment Details -->
+            <div class="space-y-4 pt-4 border-t border-slate-100">
+              <h3 class="text-xs font-bold text-slate-400 uppercase tracking-widest border-l-2 border-indigo-700 pl-2">
+                2. Card Payment details (Simulated gateway)
+              </h3>
+
+              <div>
+                <label for="card-name" class="block text-xs font-bold text-slate-700 mb-1.5">Cardholder Name *</label>
+                <input 
+                  type="text" 
+                  id="card-name" 
+                  required 
+                  placeholder="As shown on card"
+                  class="w-full px-3 h-10 border border-slate-300 rounded focus:border-indigo-600 focus:outline-none text-sm"
+                />
+                <p id="card-name-error" class="hidden mt-1 text-xs text-red-600 font-medium">Please enter cardholder name.</p>
+              </div>
+
+              <div>
+                <label for="card-number" class="block text-xs font-bold text-slate-700 mb-1.5">Card Number *</label>
+                <div class="relative">
+                  <input 
+                    type="text" 
+                    id="card-number" 
+                    required 
+                    placeholder="4111 2222 3333 4444"
+                    class="w-full px-3 h-10 border border-slate-300 rounded focus:border-indigo-600 focus:outline-none text-sm font-mono"
+                  />
+                  <div class="absolute right-3 top-1/2 -translate-y-1/2 flex gap-1">
+                    <!-- Fake credit card logos -->
+                    <span class="text-[9px] px-1 bg-slate-150 border border-slate-200 text-slate-500 font-bold rounded">VISA</span>
+                    <span class="text-[9px] px-1 bg-slate-150 border border-slate-200 text-slate-500 font-bold rounded">MC</span>
+                  </div>
+                </div>
+                <p id="card-number-error" class="hidden mt-1 text-xs text-red-600 font-medium">Please enter a valid 16-digit card number.</p>
+              </div>
+
+              <div class="grid grid-cols-2 gap-4">
+                <div>
+                  <label for="card-expiry" class="block text-xs font-bold text-slate-700 mb-1.5">Expiry Date *</label>
+                  <input 
+                    type="text" 
+                    id="card-expiry" 
+                    required 
+                    placeholder="MM/YY"
+                    class="w-full px-3 h-10 border border-slate-300 rounded focus:border-indigo-600 focus:outline-none text-sm font-mono"
+                  />
+                  <p id="card-expiry-error" class="hidden mt-1 text-xs text-red-600 font-medium">Please enter MM/YY.</p>
+                </div>
+                <div>
+                  <label for="card-cvv" class="block text-xs font-bold text-slate-700 mb-1.5">CVV *</label>
+                  <input 
+                    type="password" 
+                    id="card-cvv" 
+                    required 
+                    placeholder="•••"
+                    maxlength="3"
+                    class="w-full px-3 h-10 border border-slate-300 rounded focus:border-indigo-600 focus:outline-none text-sm font-mono"
+                  />
+                  <p id="card-cvv-error" class="hidden mt-1 text-xs text-red-600 font-medium">Please enter 3-digit CVV.</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Pay button -->
+            <div class="pt-4 border-t border-slate-100">
+              <button 
+                type="submit" 
+                class="w-full h-12 bg-indigo-700 hover:bg-indigo-800 text-white font-semibold text-sm rounded-lg shadow-md transition-colors cursor-pointer flex items-center justify-center gap-1.5"
+              >
+                <span>Pay Securely ${price}.00</span>
+              </button>
+            </div>
+
+          </form>
+        </div>
+
+      </div>
+
+      <!-- Right Side: Order Summary (4 cols) -->
+      <div class="md:col-span-4 space-y-6">
+        
+        <!-- Summary details -->
+        <div class="bg-white border border-slate-200 rounded-xl shadow-sm p-6 space-y-4">
+          <h3 class="font-serif text-md font-bold text-slate-900 pb-2 border-b border-slate-100">
+            Order Summary
+          </h3>
+
+          <div class="flex items-center gap-3">
+            <div class="h-12 w-12 rounded-lg bg-slate-50 border border-slate-200 overflow-hidden flex items-center justify-center p-2 shrink-0">
+              <img src={`/gemstones/${file}`} alt={gemstone} class="h-9 w-9 object-contain" />
+            </div>
+            <div>
+              <h4 class="font-serif text-sm font-bold text-slate-800">{gemstone}</h4>
+              <p class="text-[10px] text-slate-400">Natural & Energized alignment gemstone</p>
+            </div>
+          </div>
+
+          <hr class="border-slate-100" />
+
+          <div class="space-y-2 text-xs">
+            <div class="flex justify-between">
+              <span class="text-slate-500">Gemstone Subtotal:</span>
+              <span class="font-bold text-slate-800 font-mono">${price}.00</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-slate-500">Certificate & Energizing Puja:</span>
+              <span class="font-bold text-emerald-700 uppercase text-[9px] tracking-wider bg-emerald-50 px-1.5 rounded">Free</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-slate-500">Secure Insured Shipping:</span>
+              <span class="font-bold text-slate-800 uppercase text-[9px] tracking-wider bg-slate-100 px-1.5 rounded">Free</span>
+            </div>
+            <hr class="border-slate-100" />
+            <div class="flex justify-between text-sm pt-1">
+              <span class="text-slate-700 font-semibold">Total Price:</span>
+              <span class="font-bold text-indigo-950 font-mono">${price}.00</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Trust badges -->
+        <div class="border border-slate-200 bg-white rounded-xl p-4 text-slate-500 text-[11px] space-y-3 shadow-sm">
+          <div class="flex gap-2.5">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-indigo-600 shrink-0"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            <div>
+              <span class="font-bold text-slate-700 block">256-Bit SSL Encryption</span>
+              Your billing session is encrypted. Payment data is never logged or stored.
+            </div>
+          </div>
+          <div class="flex gap-2.5">
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="text-indigo-600 shrink-0"><path d="M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20z"/><path d="m9 12 2 2 4-4"/></svg>
+            <div>
+              <span class="font-bold text-slate-700 block">100% Satisfaction Guarantee</span>
+              All planetary gemstones come with certified physical lab certificates.
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+  </main>
+</PublicLayout>
+
+<script define:vars={{ gemstone, price, file }}>
+  (() => {
+    const form = document.getElementById('checkout-form');
+    
+    const addressInput = document.getElementById('address');
+    const cityInput = document.getElementById('city');
+    const stateInput = document.getElementById('state');
+    const zipInput = document.getElementById('zip');
+    
+    const cardNameInput = document.getElementById('card-name');
+    const cardNumberInput = document.getElementById('card-number');
+    const cardExpiryInput = document.getElementById('card-expiry');
+    const cardCvvInput = document.getElementById('card-cvv');
+
+    const addressError = document.getElementById('address-error');
+    const cityError = document.getElementById('city-error');
+    const stateError = document.getElementById('state-error');
+    const zipError = document.getElementById('zip-error');
+    const cardNameError = document.getElementById('card-name-error');
+    const cardNumberError = document.getElementById('card-number-error');
+    const cardExpiryError = document.getElementById('card-expiry-error');
+    const cardCvvError = document.getElementById('card-cvv-error');
+
+    const processingOverlay = document.getElementById('payment-processing');
+    const successModal = document.getElementById('success-modal');
+    const successOrderId = document.getElementById('success-order-id');
+
+    form?.addEventListener('submit', (e) => {
+      e.preventDefault();
+
+      let valid = true;
+
+      // Validate Address
+      if (!addressInput?.value.trim()) {
+        addressError?.classList.remove('hidden');
+        addressInput?.classList.add('border-red-500');
+        valid = false;
+      } else {
+        addressError?.classList.add('hidden');
+        addressInput?.classList.remove('border-red-500');
+      }
+
+      // Validate City
+      if (!cityInput?.value.trim()) {
+        cityError?.classList.remove('hidden');
+        cityInput?.classList.add('border-red-500');
+        valid = false;
+      } else {
+        cityError?.classList.add('hidden');
+        cityInput?.classList.remove('border-red-500');
+      }
+
+      // Validate State
+      if (!stateInput?.value.trim()) {
+        stateError?.classList.remove('hidden');
+        stateInput?.classList.add('border-red-500');
+        valid = false;
+      } else {
+        stateError?.classList.add('hidden');
+        stateInput?.classList.remove('border-red-500');
+      }
+
+      // Validate Zip
+      if (!zipInput?.value.trim() || zipInput.value.trim().length < 5) {
+        zipError?.classList.remove('hidden');
+        zipInput?.classList.add('border-red-500');
+        valid = false;
+      } else {
+        zipError?.classList.add('hidden');
+        zipInput?.classList.remove('border-red-500');
+      }
+
+      // Validate Cardholder Name
+      if (!cardNameInput?.value.trim()) {
+        cardNameError?.classList.remove('hidden');
+        cardNameInput?.classList.add('border-red-500');
+        valid = false;
+      } else {
+        cardNameError?.classList.add('hidden');
+        cardNameInput?.classList.remove('border-red-500');
+      }
+
+      // Validate Card Number
+      const cleanCard = cardNumberInput?.value.replace(/\s+/g, '');
+      if (!cleanCard || cleanCard.length < 15 || isNaN(Number(cleanCard))) {
+        cardNumberError?.classList.remove('hidden');
+        cardNumberInput?.classList.add('border-red-500');
+        valid = false;
+      } else {
+        cardNumberError?.classList.add('hidden');
+        cardNumberInput?.classList.remove('border-red-500');
+      }
+
+      // Validate Expiry
+      if (!cardExpiryInput?.value.trim() || !cardExpiryInput.value.includes('/')) {
+        cardExpiryError?.classList.remove('hidden');
+        cardExpiryInput?.classList.add('border-red-500');
+        valid = false;
+      } else {
+        cardExpiryError?.classList.add('hidden');
+        cardExpiryInput?.classList.remove('border-red-500');
+      }
+
+      // Validate CVV
+      if (!cardCvvInput?.value || cardCvvInput.value.length < 3 || isNaN(Number(cardCvvInput.value))) {
+        cardCvvError?.classList.remove('hidden');
+        cardCvvInput?.classList.add('border-red-500');
+        valid = false;
+      } else {
+        cardCvvError?.classList.add('hidden');
+        cardCvvInput?.classList.remove('border-red-500');
+      }
+
+      if (!valid) return;
+
+      // Show payment processing loader
+      processingOverlay?.classList.remove('hidden');
+
+      // Simulate network wait
+      setTimeout(() => {
+        // Generate Order Id
+        const orderIdVal = `AG-${Math.floor(100000 + Math.random() * 900000)}`;
+        if (successOrderId) successOrderId.textContent = orderIdVal;
+
+        // Save purchased gemstone details inside localStorage astra_purchased_gems
+        const purchasedGems = JSON.parse(localStorage.getItem('astra_purchased_gems') || '[]');
+        
+        purchasedGems.unshift({
+          name: gemstone,
+          price: price,
+          file: file,
+          orderId: orderIdVal,
+          date: new Date().toISOString()
+        });
+
+        localStorage.setItem('astra_purchased_gems', JSON.stringify(purchasedGems));
+
+        // Hide processing loader & show success modal
+        processingOverlay?.classList.add('hidden');
+        successModal?.classList.remove('hidden');
+      }, 3000);
+    });
+  })();
+</script>

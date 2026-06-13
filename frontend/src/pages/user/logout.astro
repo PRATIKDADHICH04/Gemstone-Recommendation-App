@@ -1,0 +1,18 @@
+---
+// Server-side cookie clear
+Astro.cookies.delete('client_session', { path: '/' });
+Astro.cookies.delete('client_email', { path: '/' });
+---
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Logging out...</title>
+  </head>
+  <body>
+    <p>Logging out, please wait...</p>
+    <script is:inline>
+      localStorage.removeItem('astra_current_user');
+      window.location.href = '/';
+    </script>
+  </body>
+</html>

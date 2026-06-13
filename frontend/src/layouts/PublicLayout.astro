@@ -15,6 +15,11 @@ const isActive = (path: string) => {
 };
 
 const year = new Date().getFullYear();
+
+// Read customer session cookie
+const clientSessionCookie = Astro.cookies.get('client_session');
+const isClientLoggedIn = !!clientSessionCookie?.value;
+const clientName = clientSessionCookie?.value ? decodeURIComponent(clientSessionCookie.value) : '';
 ---
 
 <Layout title={title} description={description}>
@@ -47,18 +52,33 @@ const year = new Date().getFullYear();
 
       <!-- Right Actions -->
       <div class="flex items-center gap-2">
-        <a 
-          href="/login" 
-          class="hidden sm:inline-flex items-center gap-1.5 px-3 h-7 border border-hairline text-sm font-medium rounded-md text-body hover:text-primary hover:border-hairline-strong transition-all"
-        >
-          Log In
-        </a>
-        <a 
-          href="/recommend" 
-          class="inline-flex items-center gap-1.5 px-4 h-7 bg-primary text-on-primary text-sm font-medium rounded-md hover:bg-body transition-colors"
-        >
-          Try Free
-        </a>
+        {isClientLoggedIn ? (
+          <a 
+            href="/user/dashboard" 
+            class="hidden sm:inline-flex items-center gap-1.5 px-3 h-7 border border-hairline text-sm font-medium rounded-md text-body hover:text-primary hover:border-hairline-strong transition-all"
+          >
+            Dashboard ({clientName.split(' ')[0]})
+          </a>
+          <a 
+            href="/user/logout" 
+            class="inline-flex items-center gap-1.5 px-4 h-7 bg-indigo-700 text-white text-sm font-medium rounded-md hover:bg-indigo-800 transition-colors"
+          >
+            Log Out
+          </a>
+        ) : (
+          <a 
+            href="/user/login" 
+            class="hidden sm:inline-flex items-center gap-1.5 px-3 h-7 border border-hairline text-sm font-medium rounded-md text-body hover:text-primary hover:border-hairline-strong transition-all"
+          >
+            Log In
+          </a>
+          <a 
+            href="/user/signup" 
+            class="inline-flex items-center gap-1.5 px-4 h-7 bg-primary text-on-primary text-sm font-medium rounded-md hover:bg-body transition-colors"
+          >
+            Sign Up
+          </a>
+        )}
 
         <!-- Mobile Menu Toggle -->
         <button id="mobile-menu-toggle" class="md:hidden p-2 text-primary" aria-label="Open menu">
@@ -76,7 +96,15 @@ const year = new Date().getFullYear();
         <a href="/recommend" class="px-4 py-3 text-sm font-medium rounded-lg text-body hover:bg-canvas-soft hover:text-primary transition-colors">Get Recommendation</a>
         <a href="/about" class="px-4 py-3 text-sm font-medium rounded-lg text-body hover:bg-canvas-soft hover:text-primary transition-colors">About</a>
         <hr class="my-2 border-hairline" />
-        <a href="/login" class="px-4 py-3 text-sm font-medium rounded-lg text-body hover:bg-canvas-soft hover:text-primary transition-colors">Admin Login</a>
+        {isClientLoggedIn ? (
+          <a href="/user/dashboard" class="px-4 py-3 text-sm font-medium rounded-lg text-body hover:bg-canvas-soft hover:text-primary transition-colors">Dashboard ({clientName})</a>
+          <a href="/user/logout" class="px-4 py-3 text-sm font-medium rounded-lg text-body hover:bg-canvas-soft hover:text-primary transition-colors font-semibold text-red-600">Log Out</a>
+        ) : (
+          <a href="/user/login" class="px-4 py-3 text-sm font-medium rounded-lg text-body hover:bg-canvas-soft hover:text-primary transition-colors">Log In</a>
+          <a href="/user/signup" class="px-4 py-3 text-sm font-medium rounded-lg text-body hover:bg-canvas-soft hover:text-primary transition-colors">Sign Up</a>
+        )}
+        <hr class="my-2 border-hairline" />
+        <a href="/login" class="px-4 py-3 text-sm font-medium rounded-lg text-mute hover:bg-canvas-soft hover:text-primary transition-colors">Astrologer Admin Login</a>
       </nav>
     </div>
   </header>
