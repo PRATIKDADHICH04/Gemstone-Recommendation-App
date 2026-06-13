@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="100%" height="100%">
+  <defs>
+    <!-- Background glow -->
+    <radialGradient id="glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#ff4d4d" stop-opacity="0.3"/>
+      <stop offset="100%" stop-color="#ff4d4d" stop-opacity="0"/>
+    </radialGradient>
+    <!-- Facet Gradients -->
+    <linearGradient id="red-light" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ff6b6b"/>
+      <stop offset="100%" stop-color="#ee5253"/>
+    </linearGradient>
+    <linearGradient id="red-mid" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ee5253"/>
+      <stop offset="100%" stop-color="#d63031"/>
+    </linearGradient>
+    <linearGradient id="red-dark" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#d63031"/>
+      <stop offset="100%" stop-color="#8b0000"/>
+    </linearGradient>
+    <linearGradient id="highlight" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.6"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Ambient Glow -->
+  <circle cx="100" cy="100" r="90" fill="url(#glow)"/>
+
+  <!-- Ruby Faceted Geometry -->
+  <g transform="translate(10, 10)">
+    <!-- Outer base points: (90,10), (145,50), (170,110), (130,165), (70,165), (30,110), (55,50) -->
+    
+    <!-- Bottom facet -->
+    <polygon points="90,170 130,155 90,130 50,155" fill="url(#red-dark)"/>
+    <polygon points="130,155 160,110 130,100 90,130" fill="url(#red-mid)"/>
+    <polygon points="50,155 90,130 70,100 40,110" fill="url(#red-dark)"/>
+    
+    <!-- Side facets -->
+    <polygon points="160,110 170,60 120,60 130,100" fill="url(#red-mid)"/>
+    <polygon points="40,110 70,100 80,60 30,60" fill="url(#red-dark)"/>
+    
+    <!-- Top-side facets -->
+    <polygon points="170,60 145,20 100,20 120,60" fill="url(#red-light)"/>
+    <polygon points="30,60 80,60 100,20 55,20" fill="url(#red-mid)"/>
+    
+    <!-- Center Table facet -->
+    <polygon points="100,20 120,60 90,130 80,60" fill="url(#red-light)"/>
+    <polygon points="80,60 120,60 130,100 90,130 70,100" fill="url(#red-light)"/>
+    
+    <!-- High gloss overlay -->
+    <polygon points="90,30 110,55 90,85 75,55" fill="url(#highlight)"/>
+  </g>
+</svg>

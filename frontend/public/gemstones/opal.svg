@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="100%" height="100%">
+  <defs>
+    <!-- Venusian Opal Glow -->
+    <radialGradient id="opal-glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#ff0080" stop-opacity="0.2"/>
+      <stop offset="50%" stop-color="#00dfd8" stop-opacity="0.15"/>
+      <stop offset="100%" stop-color="#007cf0" stop-opacity="0"/>
+    </radialGradient>
+    <!-- Opal Play-of-Color Base -->
+    <radialGradient id="opal-base" cx="30%" cy="30%" r="80%">
+      <stop offset="0%" stop-color="#ffffff"/>
+      <stop offset="25%" stop-color="#e0f2fe"/>
+      <stop offset="50%" stop-color="#a5f3fc"/>
+      <stop offset="70%" stop-color="#fbcfe8"/>
+      <stop offset="90%" stop-color="#fef08a"/>
+      <stop offset="100%" stop-color="#cbd5e1"/>
+    </radialGradient>
+    <!-- Iridescent Flashes -->
+    <linearGradient id="flash-1" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#50e3c2" stop-opacity="0.8"/>
+      <stop offset="100%" stop-color="#0070f3" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="flash-2" x1="100%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ff0080" stop-opacity="0.6"/>
+      <stop offset="100%" stop-color="#ca8a04" stop-opacity="0"/>
+    </linearGradient>
+    <radialGradient id="high-highlight" cx="30%" cy="30%" r="35%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.9"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <!-- Ambient Glow -->
+  <circle cx="100" cy="100" r="90" fill="url(#opal-glow)"/>
+
+  <!-- Opal Cabochon Base -->
+  <ellipse cx="100" cy="100" rx="72" ry="60" fill="url(#opal-base)" transform="rotate(25 100 100)"/>
+
+  <!-- Play of color abstract patches -->
+  <path d="M 60,65 C 80,60 110,65 120,85 C 100,105 70,95 60,65 Z" fill="url(#flash-1)" opacity="0.85" style="mix-blend-mode: screen;" transform="rotate(25 100 100)"/>
+  <path d="M 90,85 C 120,75 140,95 130,125 C 110,135 85,115 90,85 Z" fill="url(#flash-2)" opacity="0.75" style="mix-blend-mode: screen;" transform="rotate(25 100 100)"/>
+
+  <!-- Glassy Polish Highlight -->
+  <ellipse cx="100" cy="100" rx="72" ry="60" fill="url(#high-highlight)" transform="rotate(25 100 100)"/>
+  <ellipse cx="70" cy="72" rx="14" ry="8" fill="#ffffff" opacity="0.7" transform="rotate(10 70 72)"/>
+</svg>

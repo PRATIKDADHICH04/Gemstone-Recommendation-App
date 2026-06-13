@@ -1,0 +1,263 @@
+---
+import AdminLayout from '../../../layouts/AdminLayout.astro';
+import axios from 'axios';
+import fallbackData from '../../../config/fallbackData';
+
+const token = Astro.cookies.get('token')?.value;
+
+let gemstones = [];
+let dbStatus = false;
+let errorMessage = '';
+let successMessage = '';
+
+// Load gemstones
+const loadGemstones = async () => {
+  try {
+    const response = await axios.get('http://localhost:5000/api/gemstones');
+    gemstones = response.data;
+    dbStatus = true;
+  } catch (err) {
+    gemstones = fallbackData.getAllGemstones();
+    dbStatus = false;
+  }
+};
+
+await loadGemstones();
+
+// Handle form actions
+if (Astro.request.method === 'POST') {
+  try {
+    const data = await Astro.request.formData();
+    const action = data.get('action')?.toString();
+
+    if (action === 'create') {
+      const name = data.get('name')?.toString().trim();
+      const planet = data.get('planet')?.toString().trim();
+      const priceRange = data.get('priceRange')?.toString().trim();
+      const description = data.get('description')?.toString().trim();
+      const benefitsRaw = data.get('benefits')?.toString() || '';
+      
+      const benefits = benefitsRaw
+        .split('\n')
+        .map(b => b.trim())
+        .filter(Boolean);
+
+      if (!name || !planet || !priceRange || !description) {
+        errorMessage = 'Please fill out all required fields.';
+      } else {
+        const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
+        const newGem = {
+          name,
+          planet,
+          priceRange,
+          description,
+          benefits,
+          imageUrl: `/gemstones/${slug}.svg`, // Autolink to SVG path
+        };
+
+        try {
+          const headers = { Authorization: `Bearer ${token}` };
+          await axios.post('http://localhost:5000/api/gemstones', newGem, { headers });
+        } catch (e) {
+          // Offline fallback creation
+          const inMemoryGem = {
+            _id: `gem-${Date.now()}`,
+            ...newGem
+          };
+          fallbackData.gemstones.push(inMemoryGem);
+        }
+        successMessage = `Gemstone "${name}" added successfully.`;
+        await loadGemstones();
+      }
+    } else if (action === 'delete') {
+      const gemId = data.get('gemId')?.toString();
+      try {
+        const headers = { Authorization: `Bearer ${token}` };
+        await axios.delete(`http://localhost:5000/api/gemstones/${gemId}`, { headers });
+      } catch (e) {
+        const index = fallbackData.gemstones.findIndex(g => g._id === gemId);
+        if (index !== -1) fallbackData.gemstones.splice(index, 1);
+      }
+      successMessage = 'Gemstone deleted successfully.';
+      await loadGemstones();
+    }
+  } catch (err) {
+    errorMessage = err.message || 'Action failed.';
+  }
+}
+---
+
+<AdminLayout title="Gemstone Inventory — AstraGem CRM">
+  
+  <!-- Header -->
+  <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-8">
+    <div class="flex flex-col gap-1">
+      <h1 class="text-3xl font-bold tracking-tight text-primary font-display">Gemstone Inventory.</h1>
+      <p class="text-sm text-mute">Manage the gemstone catalog, edit cosmic parameters, pricing, and astrological properties.</p>
+    </div>
+  </div>
+
+  <!-- Messages -->
+  {errorMessage && (
+    <div class="mb-6 p-4 bg-red-500/10 border border-red-500/20 text-red-700 text-xs font-medium rounded-md">
+      <p>{errorMessage}</p>
+    </div>
+  )}
+  {successMessage && (
+    <div class="mb-6 p-4 bg-emerald-500/10 border border-emerald-500/20 text-emerald-700 text-xs font-medium rounded-md">
+      <p>{successMessage}</p>
+    </div>
+  )}
+
+  <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+    <!-- List Table (2 cols) -->
+    <div class="lg:col-span-2">
+      <div class="bg-canvas border border-hairline rounded-lg shadow-level2 overflow-hidden">
+        <div class="px-6 py-4 border-b border-hairline bg-canvas-soft">
+          <h2 class="text-xs font-semibold text-primary uppercase tracking-wider font-mono">Catalog items ({gemstones.length})</h2>
+        </div>
+        
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-canvas-soft border-b border-hairline">
+                <th class="px-6 py-3 text-[10px] font-bold uppercase tracking-wider text-mute font-mono">Stone</th>
+                <th class="px-6 py-3 text-[10px] font-bold uppercase tracking-wider text-mute font-mono">Planet</th>
+                <th class="px-6 py-3 text-[10px] font-bold uppercase tracking-wider text-mute font-mono">Price Range</th>
+                <th class="px-6 py-3 text-[10px] font-bold uppercase tracking-wider text-mute font-mono text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-hairline">
+              {gemstones.map((gem) => (
+                <tr class="hover:bg-canvas-soft transition-colors">
+                  <!-- Thumbnail + Name -->
+                  <td class="px-6 py-4 whitespace-nowrap">
+                    <div class="flex items-center gap-3">
+                      <div class="h-10 w-10 rounded border border-hairline bg-canvas-soft-2 overflow-hidden flex items-center justify-center shrink-0">
+                        {gem.imageUrl ? (
+                          <img src={gem.imageUrl} alt={gem.name} class="h-full w-full object-contain p-1.5" />
+                        ) : (
+                          <span class="text-xs text-mute font-mono">No Image</span>
+                        )}
+                      </div>
+                      <div class="flex flex-col">
+                        <span class="text-sm font-bold text-primary">{gem.name}</span>
+                        <span class="text-[10px] text-mute line-clamp-1 max-w-[200px]" title={gem.description}>{gem.description}</span>
+                      </div>
+                    </div>
+                  </td>
+                  
+                  <!-- Planet -->
+                  <td class="px-6 py-4 whitespace-nowrap text-sm text-body">
+                    {gem.planet}
+                  </td>
+                  
+                  <!-- Price Range -->
+                  <td class="px-6 py-4 whitespace-nowrap text-xs text-mute font-mono">
+                    {gem.priceRange}
+                  </td>
+                  
+                  <!-- Action buttons -->
+                  <td class="px-6 py-4 whitespace-nowrap text-sm text-right">
+                    <form method="POST" onsubmit="return confirm('Are you sure you want to delete this gemstone from inventory?');">
+                      <input type="hidden" name="action" value="delete" />
+                      <input type="hidden" name="gemId" value={gem._id} />
+                      <button type="submit" class="text-xs font-semibold text-red-600 hover:text-red-800 cursor-pointer">
+                        Delete
+                      </button>
+                    </form>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Create Gemstone Form (1 col) -->
+    <div>
+      <div class="bg-canvas border border-hairline rounded-lg shadow-level4 p-6 flex flex-col gap-5">
+        <h2 class="text-xs font-semibold text-primary uppercase tracking-wider font-mono border-b border-hairline pb-2">Add Gemstone</h2>
+        
+        <form method="POST" class="space-y-4">
+          <input type="hidden" name="action" value="create" />
+          
+          <div>
+            <label for="name" class="block text-xs font-semibold text-mute uppercase tracking-wider mb-1.5 font-mono">Gemstone Name *</label>
+            <input 
+              type="text" 
+              id="name" 
+              name="name" 
+              required 
+              placeholder="e.g. Blue Sapphire"
+              class="w-full px-3 h-10 border border-hairline focus:border-primary focus:outline-none rounded text-sm bg-canvas text-primary"
+            />
+          </div>
+
+          <div>
+            <label for="planet" class="block text-xs font-semibold text-mute uppercase tracking-wider mb-1.5 font-mono">Ruling Planet *</label>
+            <select 
+              id="planet" 
+              name="planet" 
+              required
+              class="w-full px-3 h-10 border border-hairline focus:border-primary focus:outline-none rounded text-sm bg-canvas text-primary"
+            >
+              <option value="">-- Choose Planet --</option>
+              <option value="Sun">Sun</option>
+              <option value="Moon">Moon</option>
+              <option value="Mars">Mars</option>
+              <option value="Mercury">Mercury</option>
+              <option value="Jupiter">Jupiter</option>
+              <option value="Venus">Venus</option>
+              <option value="Saturn">Saturn</option>
+            </select>
+          </div>
+
+          <div>
+            <label for="priceRange" class="block text-xs font-semibold text-mute uppercase tracking-wider mb-1.5 font-mono">Price Range *</label>
+            <input 
+              type="text" 
+              id="priceRange" 
+              name="priceRange" 
+              required 
+              placeholder="e.g. $150 - $400 per carat"
+              class="w-full px-3 h-10 border border-hairline focus:border-primary focus:outline-none rounded text-sm bg-canvas text-primary"
+            />
+          </div>
+
+          <div>
+            <label for="description" class="block text-xs font-semibold text-mute uppercase tracking-wider mb-1.5 font-mono">Astrological Description *</label>
+            <textarea 
+              id="description" 
+              name="description" 
+              required 
+              rows="3" 
+              placeholder="Vedic properties, historical context, and spiritual parameters..."
+              class="w-full p-3 border border-hairline focus:border-primary focus:outline-none rounded text-sm bg-canvas text-primary resize-none"
+            ></textarea>
+          </div>
+
+          <div>
+            <label for="benefits" class="block text-xs font-semibold text-mute uppercase tracking-wider mb-1.5 font-mono">Core Benefits (One per line)</label>
+            <textarea 
+              id="benefits" 
+              name="benefits" 
+              rows="3" 
+              placeholder="e.g.&#13;Enhances focus&#13;Attracts wisdom&#13;Brings professional growth"
+              class="w-full p-3 border border-hairline focus:border-primary focus:outline-none rounded text-sm bg-canvas text-primary resize-none"
+            ></textarea>
+          </div>
+
+          <button 
+            type="submit" 
+            class="w-full h-10 bg-primary hover:bg-body text-white font-semibold text-sm rounded cursor-pointer transition-colors shadow-level2"
+          >
+            Add Gemstone to Catalog
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+</AdminLayout>

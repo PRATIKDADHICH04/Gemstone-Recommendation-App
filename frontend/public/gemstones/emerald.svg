@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="100%" height="100%">
+  <defs>
+    <!-- Emerald Glow -->
+    <radialGradient id="emerald-glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#10b981" stop-opacity="0.35"/>
+      <stop offset="100%" stop-color="#10b981" stop-opacity="0"/>
+    </radialGradient>
+    <!-- Facet Colors -->
+    <linearGradient id="em-light" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#34d399"/>
+      <stop offset="100%" stop-color="#10b981"/>
+    </linearGradient>
+    <linearGradient id="em-mid" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#10b981"/>
+      <stop offset="100%" stop-color="#047857"/>
+    </linearGradient>
+    <linearGradient id="em-dark" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#065f46"/>
+      <stop offset="100%" stop-color="#022c22"/>
+    </linearGradient>
+    <linearGradient id="em-highlight" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.5"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Ambient Glow -->
+  <circle cx="100" cy="100" r="90" fill="url(#emerald-glow)"/>
+
+  <!-- Emerald Cut Geometry -->
+  <!-- Outer points: octagonal shape (60,40), (140,40), (170,70), (170,130), (140,160), (60,160), (30,130), (30,70) -->
+  <g transform="translate(0, 0)">
+    <!-- Base step background -->
+    <polygon points="60,40 140,40 170,70 170,130 140,160 60,160 30,130 30,70" fill="url(#em-dark)"/>
+
+    <!-- Outer facets step -->
+    <polygon points="60,40 140,40 130,55 70,55" fill="url(#em-mid)"/>
+    <polygon points="140,40 170,70 155,80 130,55" fill="url(#em-light)"/>
+    <polygon points="170,70 170,130 155,120 155,80" fill="url(#em-mid)"/>
+    <polygon points="170,130 140,160 130,145 155,120" fill="url(#em-dark)"/>
+    <polygon points="140,160 60,160 70,145 130,145" fill="url(#em-dark)"/>
+    <polygon points="60,160 30,130 45,120 70,145" fill="url(#em-dark)"/>
+    <polygon points="30,130 30,70 45,80 45,120" fill="url(#em-mid)"/>
+    <polygon points="30,70 60,40 70,55 45,80" fill="url(#em-light)"/>
+
+    <!-- Inner facets step -->
+    <polygon points="70,55 130,55 120,70 80,70" fill="url(#em-light)"/>
+    <polygon points="130,55 155,80 140,90 120,70" fill="url(#em-light)"/>
+    <polygon points="155,80 155,120 140,110 140,90" fill="url(#em-mid)"/>
+    <polygon points="155,120 130,145 120,130 140,110" fill="url(#em-dark)"/>
+    <polygon points="130,145 70,145 80,130 120,130" fill="url(#em-dark)"/>
+    <polygon points="70,145 45,120 60,110 80,130" fill="url(#em-dark)"/>
+    <polygon points="45,120 45,80 60,90 60,110" fill="url(#em-mid)"/>
+    <polygon points="45,80 70,55 80,70 60,90" fill="url(#em-light)"/>
+
+    <!-- Main Table facet (Center flat area) -->
+    <polygon points="80,70 120,70 140,90 140,110 120,130 80,130 60,110 60,90" fill="url(#em-light)"/>
+    <polygon points="80,75 120,75 135,90 135,105 120,125 80,125 65,105 65,90" fill="url(#em-highlight)"/>
+  </g>
+</svg>

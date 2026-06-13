@@ -1,0 +1,129 @@
+---
+import PublicLayout from '../../layouts/PublicLayout.astro';
+import axios from 'axios';
+import fallbackData from '../../config/fallbackData';
+
+let gemstones = [];
+let rules = [];
+
+try {
+  const [gemstonesRes, rulesRes] = await Promise.all([
+    axios.get('http://localhost:5000/api/gemstones'),
+    axios.get('http://localhost:5000/api/rules'),
+  ]);
+  gemstones = gemstonesRes.data;
+  rules = rulesRes.data;
+} catch {
+  gemstones = fallbackData.gemstones;
+  rules = fallbackData.rules;
+}
+
+// Build a map of gemstone → zodiac signs
+const gemstoneZodiacMap = {};
+rules.forEach(rule => {
+  const gemId = typeof rule.gemstoneId === 'object' ? rule.gemstoneId._id : rule.gemstoneId;
+  if (!gemstoneZodiacMap[gemId]) gemstoneZodiacMap[gemId] = [];
+  gemstoneZodiacMap[gemId].push(rule.zodiacSign);
+});
+
+// Planet colors for visual accent
+const planetColors = {
+  'Sun': 'text-amber-500',
+  'Moon': 'text-slate-400',
+  'Mars': 'text-red-500',
+  'Mercury': 'text-emerald-500',
+  'Jupiter': 'text-yellow-500',
+  'Venus': 'text-purple-400',
+  'Saturn': 'text-blue-500',
+};
+---
+
+<PublicLayout title="Gemstone Catalog — AstraGem" description="Browse our curated collection of Vedic gemstones. Each stone is linked to a ruling planet and zodiac constellation.">
+
+  <!-- Page Header -->
+  <section class="bg-canvas border-b border-hairline">
+    <div class="page-container py-16 md:py-20">
+      <span class="font-mono text-xs text-mute uppercase tracking-wider">The Collection</span>
+      <h1 class="mt-3 font-display text-4xl md:text-5xl font-semibold text-primary tracking-[-2.4px]">
+        Gemstone catalog.
+      </h1>
+      <p class="mt-3 text-lg text-body max-w-xl">
+        Each gemstone is selected for its Vedic properties, planetary alignment, and therapeutic resonance.
+      </p>
+    </div>
+  </section>
+
+  <!-- Catalog Grid -->
+  <section class="bg-canvas-soft">
+    <div class="page-container py-12 md:py-16">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
+        {gemstones.map((gem, i) => {
+          const zodiacSigns = gemstoneZodiacMap[gem._id] || [];
+          const colorClass = planetColors[gem.planet] || 'text-primary';
+          return (
+            <div 
+              class="group bg-canvas border border-hairline rounded-lg overflow-hidden shadow-level2 hover:shadow-level4 transition-all duration-300 flex flex-col h-full"
+              style={`animation: slide-up 0.5s ease-out ${0.08 * i}s both`}
+            >
+              <!-- Image Area -->
+              <div class="aspect-[4/3] bg-canvas-soft-2 relative overflow-hidden flex items-center justify-center">
+                {gem.imageUrl ? (
+                  <img 
+                    src={gem.imageUrl} 
+                    alt={gem.name}
+                    class="w-full h-full object-contain p-6 group-hover:scale-105 transition-transform duration-500"
+                    loading="lazy"
+                  />
+                ) : (
+                  <div class="flex items-center justify-center h-full text-mute">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12l4 6-10 13L2 9Z"/><path d="M11 3 8 9l4 13 4-13-3-6"/><path d="M2 9h20"/></svg>
+                  </div>
+                )}
+                <!-- Planet Badge -->
+                <div class="absolute top-3 right-3 px-2 py-0.5 bg-canvas/90 backdrop-blur-sm border border-hairline rounded-full">
+                  <span class={`text-[10px] font-semibold ${colorClass}`}>{gem.planet}</span>
+                </div>
+              </div>
+
+              <!-- Content -->
+              <div class="p-5 flex-1 flex flex-col">
+                <h3 class="font-display text-lg font-semibold text-primary tracking-[-0.6px]">{gem.name}</h3>
+                <p class="mt-1.5 text-sm text-body line-clamp-2 leading-relaxed">{gem.description}</p>
+                
+                <!-- Benefits -->
+                <div class="mt-3 flex flex-wrap gap-1.5">
+                  {gem.benefits?.slice(0, 2).map(benefit => (
+                    <span class="text-[10px] font-medium px-2 py-0.5 bg-canvas-soft-2 text-body rounded-full border border-hairline">
+                      {benefit}
+                    </span>
+                  ))}
+                </div>
+
+                <!-- Footer Row -->
+                <div class="mt-auto pt-3 border-t border-hairline flex items-center justify-between">
+                  <span class="text-xs font-mono text-mute">{gem.priceRange}</span>
+                  {zodiacSigns.length > 0 && (
+                    <span class="text-[10px] text-link font-medium">
+                      {zodiacSigns.join(', ')}
+                    </span>
+                  )}
+                </div>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+
+      {gemstones.length === 0 && (
+        <div class="text-center py-16">
+          <div class="text-mute mb-4">
+            <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1" stroke-linecap="round" stroke-linejoin="round" class="mx-auto"><path d="M6 3h12l4 6-10 13L2 9Z"/></svg>
+          </div>
+          <h3 class="text-lg font-semibold text-primary">No gemstones found</h3>
+          <p class="text-sm text-mute mt-1">The catalog is currently empty. Check back later.</p>
+        </div>
+      )}
+    </div>
+  </section>
+
+</PublicLayout>

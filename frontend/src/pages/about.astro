@@ -1,0 +1,106 @@
+---
+import PublicLayout from '../layouts/PublicLayout.astro';
+
+const steps = [
+  { number: '01', title: 'Enter Your Date of Birth', description: 'Provide your name and birthdate. Our system uses traditional Vedic date boundaries to determine your zodiac constellation.' },
+  { number: '02', title: 'Zodiac Sign Computation', description: 'The algorithm maps your DOB to one of the 12 zodiac constellations — Aries through Pisces — using precise astronomical boundaries.' },
+  { number: '03', title: 'Gemstone Recommendation', description: 'Each zodiac sign is governed by a ruling planet. The gemstone associated with that planet is your recommended stone, selected for its therapeutic and astrological properties.' },
+];
+---
+
+<PublicLayout title="About — AstraGem" description="Learn how AstraGem uses Vedic astrology to recommend the perfect gemstone based on your zodiac alignment.">
+
+  <!-- Hero -->
+  <section class="bg-canvas border-b border-hairline relative overflow-hidden">
+    <div class="absolute inset-0 bg-mesh-gradient pointer-events-none"></div>
+    <div class="relative page-container py-16 md:py-24 text-center">
+      <span class="font-mono text-xs text-mute uppercase tracking-wider">About AstraGem</span>
+      <h1 class="mt-3 font-display text-4xl md:text-5xl font-semibold text-primary tracking-[-2.4px] max-w-3xl mx-auto">
+        Ancient Vedic wisdom meets modern technology.
+      </h1>
+      <p class="mt-4 text-lg text-body max-w-xl mx-auto">
+        AstraGem is a gemstone recommendation platform powered by traditional Vedic astrology. We compute your zodiac sign and match you with the ideal gemstone.
+      </p>
+    </div>
+  </section>
+
+  <!-- How It Works -->
+  <section class="bg-canvas-soft border-b border-hairline">
+    <div class="page-container py-20 md:py-24">
+      <div class="text-center mb-16">
+        <span class="font-mono text-xs text-mute uppercase tracking-wider">The Process</span>
+        <h2 class="mt-3 font-display text-3xl md:text-4xl font-semibold text-primary tracking-[-1.28px]">
+          How it works.
+        </h2>
+      </div>
+
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-8 max-w-4xl mx-auto">
+        {steps.map((step, i) => (
+          <div class="relative" style={`animation: slide-up 0.6s ease-out ${0.15 * i}s both`}>
+            <div class="font-mono text-5xl font-semibold text-hairline mb-4">{step.number}</div>
+            <h3 class="font-display text-lg font-semibold text-primary tracking-[-0.6px] mb-2">{step.title}</h3>
+            <p class="text-sm text-body leading-relaxed">{step.description}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- Astrology Background -->
+  <section class="bg-primary text-on-primary">
+    <div class="page-container py-20 md:py-24">
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
+        <div>
+          <span class="font-mono text-xs text-on-primary/50 uppercase tracking-wider">Vedic Tradition</span>
+          <h2 class="mt-3 font-display text-3xl font-semibold text-on-primary tracking-[-1.28px]">
+            Thousands of years of wisdom.
+          </h2>
+          <p class="mt-4 text-base text-on-primary/70 leading-relaxed">
+            Vedic astrology (Jyotish Shastra) is one of the oldest astrological systems in the world, originating from ancient Indian scriptures. It maps celestial bodies to gemstones, assigning each planet a specific stone that amplifies its positive influence on the wearer.
+          </p>
+          <p class="mt-4 text-base text-on-primary/70 leading-relaxed">
+            Each of the 12 zodiac signs is governed by a ruling planet. The gemstone associated with that planet is believed to enhance the wearer's strengths and mitigate challenges specific to their astrological profile.
+          </p>
+        </div>
+        <div class="bg-white/5 border border-white/10 rounded-xl p-8">
+          <h3 class="font-mono text-xs text-on-primary/50 uppercase tracking-wider mb-6">Planetary Rulers</h3>
+          <div class="space-y-3">
+            {[
+              { planet: 'Sun', stone: 'Ruby', benefit: 'Authority & confidence' },
+              { planet: 'Moon', stone: 'Pearl', benefit: 'Emotional balance' },
+              { planet: 'Mars', stone: 'Red Coral', benefit: 'Courage & energy' },
+              { planet: 'Mercury', stone: 'Emerald', benefit: 'Intellect & speech' },
+              { planet: 'Jupiter', stone: 'Yellow Sapphire', benefit: 'Wisdom & fortune' },
+              { planet: 'Venus', stone: 'Opal', benefit: 'Creativity & harmony' },
+              { planet: 'Saturn', stone: 'Blue Sapphire', benefit: 'Discipline & focus' },
+            ].map(item => (
+              <div class="flex items-center justify-between py-2 border-b border-white/10 last:border-0">
+                <div class="flex items-center gap-3">
+                  <span class="text-sm font-semibold text-on-primary">{item.planet}</span>
+                  <span class="text-xs text-on-primary/40">→</span>
+                  <span class="text-sm text-cyan font-medium">{item.stone}</span>
+                </div>
+                <span class="text-xs text-on-primary/50 font-mono hidden sm:block">{item.benefit}</span>
+              </div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="bg-canvas-soft">
+    <div class="page-container py-20 text-center">
+      <h2 class="font-display text-3xl font-semibold text-primary tracking-[-1.28px]">Ready to discover your stone?</h2>
+      <p class="mt-3 text-base text-body">It takes less than 30 seconds.</p>
+      <div class="mt-6">
+        <a href="/recommend" class="inline-flex items-center gap-2 px-8 py-3.5 bg-primary text-on-primary text-base font-medium rounded-[100px] hover:bg-body transition-colors">
+          Get Recommendation
+          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+        </a>
+      </div>
+    </div>
+  </section>
+
+</PublicLayout>

@@ -1,0 +1,240 @@
+/* ═══════════════════════════════════════════════════════════════════
+   AstraGem — Global Stylesheet
+   Imports design tokens, Tailwind, utilities, and base styles.
+   ═══════════════════════════════════════════════════════════════════ */
+
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap');
+@import "tailwindcss";
+@import "./design-tokens.css";
+
+
+/* ─── Keyframe Definitions ────────────────────────────────────────── */
+
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes slide-up {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes slide-down {
+  from { opacity: 0; transform: translateY(-12px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes scale-in {
+  from { opacity: 0; transform: scale(0.95); }
+  to { opacity: 1; transform: scale(1); }
+}
+
+@keyframes shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+@keyframes pulse-glow {
+  0%, 100% { opacity: 0.6; }
+  50% { opacity: 1; }
+}
+
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+
+@keyframes count-up {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes gradient-shift {
+  0%, 100% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+}
+
+
+/* ─── Custom Utilities (Tailwind v4 @utility) ─────────────────────── */
+
+@utility text-gradient-develop {
+  background: linear-gradient(to right, var(--color-gradient-develop-start), var(--color-gradient-develop-end));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+@utility text-gradient-preview {
+  background: linear-gradient(to right, var(--color-gradient-preview-start), var(--color-gradient-preview-end));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+@utility text-gradient-ship {
+  background: linear-gradient(to right, var(--color-gradient-ship-start), var(--color-gradient-ship-end));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+@utility text-gradient-cosmic {
+  background: linear-gradient(135deg, var(--color-gradient-develop-start), var(--color-gradient-preview-start), var(--color-gradient-preview-end));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+@utility bg-mesh-gradient {
+  background: 
+    radial-gradient(ellipse at 20% 0%, rgba(0, 124, 240, 0.08), transparent 50%),
+    radial-gradient(ellipse at 80% 0%, rgba(121, 40, 202, 0.06), transparent 50%),
+    radial-gradient(ellipse at 50% 20%, rgba(255, 0, 128, 0.04), transparent 60%);
+}
+
+@utility bg-mesh-gradient-strong {
+  background: 
+    radial-gradient(ellipse at 20% -10%, rgba(0, 124, 240, 0.15), transparent 50%),
+    radial-gradient(ellipse at 80% -10%, rgba(121, 40, 202, 0.12), transparent 50%),
+    radial-gradient(ellipse at 50% 30%, rgba(255, 0, 128, 0.08), transparent 60%),
+    radial-gradient(ellipse at 60% 60%, rgba(249, 203, 40, 0.04), transparent 50%);
+}
+
+@utility glass-panel {
+  background-color: rgba(255, 255, 255, 0.8);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+@utility glass-panel-strong {
+  background-color: rgba(255, 255, 255, 0.92);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+}
+
+@utility font-display {
+  font-family: var(--font-display);
+  font-feature-settings: "ss01", "ss02";
+}
+
+@utility font-technical {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  line-height: 16px;
+}
+
+@utility page-container {
+  max-width: var(--width-page);
+  margin-left: auto;
+  margin-right: auto;
+  padding-left: var(--spacing-lg);
+  padding-right: var(--spacing-lg);
+}
+
+@utility page-container-narrow {
+  max-width: var(--width-page-narrow);
+  margin-left: auto;
+  margin-right: auto;
+  padding-left: var(--spacing-lg);
+  padding-right: var(--spacing-lg);
+}
+
+@utility content-container {
+  max-width: var(--width-content);
+  margin-left: auto;
+  margin-right: auto;
+}
+
+@utility tracking-display-xl {
+  letter-spacing: -2.4px;
+}
+
+@utility tracking-display-lg {
+  letter-spacing: -1.28px;
+}
+
+@utility tracking-display-md {
+  letter-spacing: -0.96px;
+}
+
+@utility tracking-display-sm {
+  letter-spacing: -0.6px;
+}
+
+@utility skeleton-loading {
+  background: linear-gradient(90deg, var(--color-canvas-soft-2) 25%, var(--color-hairline) 50%, var(--color-canvas-soft-2) 75%);
+  background-size: 400% 100%;
+  animation: shimmer 2s linear infinite;
+}
+
+
+/* ─── Base Styles ─────────────────────────────────────────────────── */
+
+html, body {
+  background-color: var(--color-canvas-soft);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  scroll-behavior: smooth;
+}
+
+::selection {
+  background-color: var(--color-selection-bg);
+  color: var(--color-selection-fg);
+}
+
+/* Focus visible indicator — brand-consistent */
+:focus-visible {
+  outline: 2px solid var(--color-link);
+  outline-offset: 2px;
+  border-radius: var(--radius-xs);
+}
+
+/* Inline links in body text */
+a:not([class]) {
+  color: var(--color-link);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  transition: color 0.15s ease;
+}
+a:not([class]):hover {
+  color: var(--color-link-deep);
+}
+
+/* Smooth image rendering */
+img {
+  max-width: 100%;
+  height: auto;
+  display: block;
+}
+
+
+/* ─── Custom Scrollbar ────────────────────────────────────────────── */
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: var(--color-canvas-soft);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--color-hairline-strong);
+  border-radius: var(--radius-pill);
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--color-body);
+}
+
+
+/* ─── Responsive Container Adjustments ────────────────────────────── */
+
+@media (max-width: 600px) {
+  .page-container,
+  .page-container-narrow {
+    padding-left: var(--spacing-md);
+    padding-right: var(--spacing-md);
+  }
+}

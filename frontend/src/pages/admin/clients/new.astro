@@ -1,0 +1,246 @@
+---
+import AdminLayout from '../../../layouts/AdminLayout.astro';
+
+
+import axios from 'axios';
+import fallbackData from '../../../config/fallbackData';
+import { getZodiacSign } from '../../../utils/zodiac';
+
+const token = Astro.cookies.get('token')?.value;
+
+let errorMessage = '';
+
+// Zodiac to Ruling Planet mapping for fallback mode
+const ZODIAC_PLANETS = {
+  Aries: 'Mars',
+  Taurus: 'Venus',
+  Gemini: 'Mercury',
+  Cancer: 'Moon',
+  Leo: 'Sun',
+  Virgo: 'Mercury',
+  Libra: 'Venus',
+  Scorpio: 'Mars',
+  Sagittarius: 'Jupiter',
+  Capricorn: 'Saturn',
+  Aquarius: 'Saturn',
+  Pisces: 'Jupiter'
+};
+
+if (Astro.request.method === 'POST') {
+  try {
+    const data = await Astro.request.formData();
+    const name = data.get('name')?.toString().trim();
+    const dob = data.get('dob')?.toString();
+    const tob = data.get('tob')?.toString().trim();
+    const pob = data.get('pob')?.toString().trim();
+    const gender = data.get('gender')?.toString();
+    const email = data.get('email')?.toString().trim() || '';
+    const phone = data.get('phone')?.toString().trim() || '';
+    const notes = data.get('notes')?.toString().trim() || '';
+
+    if (!name || !dob || !tob || !pob || !gender) {
+      errorMessage = 'Please fill out all required fields (Name, Date of Birth, Time, Place of Birth, and Gender).';
+    } else {
+      try {
+        // Try posting to Express API
+        const response = await axios.post('http://localhost:5000/api/clients', {
+          name, dob, tob, pob, gender, email, phone, notes
+        }, {
+          headers: { Authorization: `Bearer ${token}` }
+        });
+        
+        return Astro.redirect(`/admin/clients`);
+      } catch (apiErr) {
+        // Fall back to direct in-memory creation on server side if offline
+        const zodiacSign = getZodiacSign(dob);
+        const rulingPlanet = ZODIAC_PLANETS[zodiacSign] || 'Unknown';
+        const fallbackRule = fallbackData.rules.find(r => r.zodiacSign === zodiacSign);
+        const recommendedGemstone = fallbackRule ? fallbackRule.gemstoneId : null;
+
+        fallbackData.createClient({
+          name,
+          dob,
+          tob,
+          pob,
+          gender,
+          email,
+          phone,
+          notes,
+          zodiacSign,
+          rulingPlanet,
+          recommendedGemstone
+        });
+        
+        return Astro.redirect('/admin/clients');
+      }
+    }
+  } catch (err) {
+    errorMessage = err.message || 'Something went wrong. Please check your inputs.';
+  }
+}
+---
+
+<AdminLayout title="Register Client — AstraGem CRM">
+  
+  
+  <main class="flex-1 w-full max-w-2xl mx-auto px-6 py-8 flex flex-col gap-6">
+    <!-- Header -->
+    <div class="flex flex-col gap-1.5 border-b border-hairline pb-4">
+      <a href="/admin/clients" class="text-xs font-semibold text-mute hover:text-primary transition-colors flex items-center gap-1">
+        <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m15 18-6-6 6-6"/></svg>
+        Back to directory
+      </a>
+      <h1 class="text-3xl font-bold tracking-tight text-primary font-display mt-2">Register Seeker.</h1>
+      <p class="text-sm text-mute">Create a new client profile. The system will automatically compute their Vedic zodiac alignment.</p>
+    </div>
+
+    <!-- Error Banner -->
+    {errorMessage && (
+      <div class="p-4 bg-red-500/10 border border-red-500/20 text-red-700 text-xs font-medium rounded-md flex items-start gap-2">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" class="shrink-0 mt-0.5"><circle cx="12" cy="12" r="10"/><line x1="12" x2="12.01" y1="16" y2="16"/><line x1="12" x2="12" y1="8" y2="12"/></svg>
+        <p>{errorMessage}</p>
+      </div>
+    )}
+
+    <!-- Form Panel -->
+    <div class="bg-canvas border border-hairline rounded-lg shadow-level4 p-8">
+      <form method="POST" class="space-y-6">
+        <!-- Personal Information Section -->
+        <div>
+          <h3 class="text-xs font-bold uppercase tracking-wider text-mute border-b border-hairline pb-2 mb-4">Personal Details</h3>
+          
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label for="name" class="block text-xs font-semibold text-primary mb-2">Full Name *</label>
+              <input 
+                type="text" 
+                id="name" 
+                name="name" 
+                required 
+                placeholder="e.g. John Doe"
+                class="w-full px-3 h-10 border border-hairline focus:border-primary focus:outline-none rounded text-sm bg-canvas text-primary"
+              />
+            </div>
+            
+            <div>
+              <label for="gender" class="block text-xs font-semibold text-primary mb-2">Gender *</label>
+              <select 
+                id="gender" 
+                name="gender" 
+                required
+                class="w-full px-3 h-10 border border-hairline focus:border-primary focus:outline-none rounded text-sm bg-canvas text-primary"
+              >
+                <option value="">Select Gender</option>
+                <option value="Male">Male</option>
+                <option value="Female">Female</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Astrological Coordinates Section -->
+        <div>
+          <h3 class="text-xs font-bold uppercase tracking-wider text-mute border-b border-hairline pb-2 mb-4">Astrological Birth Coordinates</h3>
+          
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div>
+              <label for="dob" class="block text-xs font-semibold text-primary mb-2">Date of Birth *</label>
+              <input 
+                type="date" 
+                id="dob" 
+                name="dob" 
+                required
+                max={new Date().toISOString().split('T')[0]}
+                class="w-full px-3 h-10 border border-hairline focus:border-primary focus:outline-none rounded text-sm bg-canvas text-primary font-mono"
+              />
+            </div>
+            
+            <div>
+              <label for="tob" class="block text-xs font-semibold text-primary mb-2">Time of Birth *</label>
+              <input 
+                type="text" 
+                id="tob" 
+                name="tob" 
+                required
+                placeholder="e.g. 14:30 or 02:45 PM"
+                class="w-full px-3 h-10 border border-hairline focus:border-primary focus:outline-none rounded text-sm bg-canvas text-primary font-mono"
+              />
+            </div>
+
+            <div>
+              <label for="pob" class="block text-xs font-semibold text-primary mb-2">Place of Birth *</label>
+              <input 
+                type="text" 
+                id="pob" 
+                name="pob" 
+                required
+                placeholder="e.g. New Delhi, India"
+                class="w-full px-3 h-10 border border-hairline focus:border-primary focus:outline-none rounded text-sm bg-canvas text-primary"
+              />
+            </div>
+          </div>
+        </div>
+
+        <!-- Contact details -->
+        <div>
+          <h3 class="text-xs font-bold uppercase tracking-wider text-mute border-b border-hairline pb-2 mb-4">Contact Information</h3>
+          
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label for="email" class="block text-xs font-semibold text-primary mb-2">Email Address</label>
+              <input 
+                type="email" 
+                id="email" 
+                name="email" 
+                placeholder="john@example.com"
+                class="w-full px-3 h-10 border border-hairline focus:border-primary focus:outline-none rounded text-sm bg-canvas text-primary"
+              />
+            </div>
+            
+            <div>
+              <label for="phone" class="block text-xs font-semibold text-primary mb-2">Phone Number</label>
+              <input 
+                type="text" 
+                id="phone" 
+                name="phone" 
+                placeholder="+91 98765 43210"
+                class="w-full px-3 h-10 border border-hairline focus:border-primary focus:outline-none rounded text-sm bg-canvas text-primary"
+              />
+            </div>
+          </div>
+        </div>
+
+        <!-- Notes -->
+        <div>
+          <label for="notes" class="block text-xs font-semibold text-primary mb-2">Consultant Chart Overview Notes</label>
+          <textarea 
+            id="notes" 
+            name="notes" 
+            rows="3"
+            placeholder="Capture notes regarding house placements, transits, or general observations..."
+            class="w-full p-3 border border-hairline focus:border-primary focus:outline-none rounded text-sm bg-canvas text-primary resize-none"
+          ></textarea>
+        </div>
+
+        <!-- Submit -->
+        <div class="border-t border-hairline pt-6 flex items-center justify-end gap-3">
+          <a 
+            href="/admin/clients" 
+            class="px-4 h-10 bg-canvas border border-hairline hover:border-hairline-strong hover:bg-canvas-soft text-primary font-semibold text-sm rounded transition-all cursor-pointer flex items-center justify-center"
+          >
+            Cancel
+          </a>
+          <button 
+            type="submit" 
+            class="px-4 h-10 bg-primary hover:bg-body text-white font-semibold text-sm rounded transition-all cursor-pointer flex items-center justify-center"
+          >
+            Create Profile
+          </button>
+        </div>
+      </form>
+    </div>
+  
+
+  
+</AdminLayout>

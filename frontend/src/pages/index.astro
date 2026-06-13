@@ -1,0 +1,212 @@
+---
+import PublicLayout from '../layouts/PublicLayout.astro';
+import axios from 'axios';
+import fallbackData from '../config/fallbackData';
+
+// Fetch gemstones for showcase
+let gemstones = [];
+try {
+  const res = await axios.get('http://localhost:5000/api/gemstones');
+  gemstones = res.data.slice(0, 6);
+} catch {
+  gemstones = fallbackData.gemstones.slice(0, 6);
+}
+
+// Zodiac signs for the wheel
+const zodiacSigns = [
+  { name: 'Aries', symbol: '♈', dates: 'Mar 21 - Apr 19' },
+  { name: 'Taurus', symbol: '♉', dates: 'Apr 20 - May 20' },
+  { name: 'Gemini', symbol: '♊', dates: 'May 21 - Jun 20' },
+  { name: 'Cancer', symbol: '♋', dates: 'Jun 21 - Jul 22' },
+  { name: 'Leo', symbol: '♌', dates: 'Jul 23 - Aug 22' },
+  { name: 'Virgo', symbol: '♍', dates: 'Aug 23 - Sep 22' },
+  { name: 'Libra', symbol: '♎', dates: 'Sep 23 - Oct 22' },
+  { name: 'Scorpio', symbol: '♏', dates: 'Oct 23 - Nov 21' },
+  { name: 'Sagittarius', symbol: '♐', dates: 'Nov 22 - Dec 21' },
+  { name: 'Capricorn', symbol: '♑', dates: 'Dec 22 - Jan 19' },
+  { name: 'Aquarius', symbol: '♒', dates: 'Jan 20 - Feb 18' },
+  { name: 'Pisces', symbol: '♓', dates: 'Feb 19 - Mar 20' },
+];
+
+const features = [
+  {
+    title: 'Zodiac Analysis',
+    description: 'Our algorithm computes your precise zodiac alignment from your date of birth using traditional Vedic date boundaries.',
+    icon: '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="m12 2 1.09 3.26a1 1 0 0 0 .62.62L17 7l-3.26 1.09a1 1 0 0 0-.62.62L12 12l-1.09-3.26a1 1 0 0 0-.62-.62L7 7l3.26-1.09a1 1 0 0 0 .62-.62Z"/></svg>'
+  },
+  {
+    title: 'Personalized Stones',
+    description: 'Each zodiac sign maps to a specific gemstone governed by a ruling planet. Get recommendations backed by thousands of years of tradition.',
+    icon: '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12l4 6-10 13L2 9Z"/><path d="M11 3 8 9l4 13 4-13-3-6"/><path d="M2 9h20"/></svg>'
+  },
+  {
+    title: 'Expert Consultation',
+    description: 'Connect with experienced Vedic astrologers who provide in-depth readings and personalized guidance for your gemstone journey.',
+    icon: '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M17 18a2 2 0 0 0-2-2H9a2 2 0 0 0-2 2"/><rect width="18" height="18" x="3" y="4" rx="2"/><circle cx="12" cy="10" r="2"/><line x1="8" x2="8" y1="2" y2="4"/><line x1="16" x2="16" y1="2" y2="4"/></svg>'
+  },
+];
+---
+
+<PublicLayout title="AstraGem — Discover Your Cosmic Gemstone" description="Discover your cosmic gemstone based on Vedic astrology. AstraGem computes your Zodiac alignment and recommends the perfect gemstone.">
+
+  <!-- ═══ HERO BAND ═══ -->
+  <section class="relative overflow-hidden bg-canvas">
+    <!-- Mesh Gradient Backdrop -->
+    <div class="absolute inset-0 bg-mesh-gradient-strong pointer-events-none"></div>
+    
+    <div class="relative page-container py-24 md:py-32 lg:py-40 flex flex-col items-center text-center">
+      <!-- Eyebrow Badge -->
+      <div class="inline-flex items-center gap-2 px-3 py-1 bg-canvas-soft border border-hairline rounded-full text-xs font-medium text-body mb-8 animate-[fade-in_0.5s_ease-out_both]">
+        <span class="flex h-1.5 w-1.5 rounded-full bg-cyan animate-pulse"></span>
+        <span class="font-mono">Vedic Gemstone Intelligence</span>
+      </div>
+
+      <!-- Hero Headline -->
+      <h1 class="font-display text-5xl md:text-6xl lg:text-7xl font-semibold text-primary max-w-4xl leading-[1] tracking-[-2.4px] animate-[slide-up_0.6s_ease-out_0.1s_both]">
+        Discover your cosmic
+        <span class="text-gradient-cosmic">gemstone.</span>
+      </h1>
+
+      <!-- Sub copy -->
+      <p class="mt-6 text-lg text-body max-w-xl leading-relaxed animate-[slide-up_0.6s_ease-out_0.2s_both]">
+        AstraGem computes your Zodiac sign from your date of birth and recommends the perfect gemstone aligned with Vedic astrology traditions.
+      </p>
+
+      <!-- CTA Row -->
+      <div class="flex flex-wrap items-center justify-center gap-3 mt-8 animate-[slide-up_0.6s_ease-out_0.3s_both]">
+        <a href="/recommend" class="inline-flex items-center gap-2 px-6 py-3 bg-primary text-on-primary text-base font-medium rounded-[100px] hover:bg-body transition-colors">
+          Get Your Recommendation
+          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+        </a>
+        <a href="/catalog" class="inline-flex items-center gap-2 px-6 py-3 bg-canvas text-ink text-base font-medium rounded-[100px] border border-hairline hover:border-hairline-strong hover:bg-canvas-soft transition-all">
+          Browse Gemstones
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ FEATURE ROW (3-UP) ═══ -->
+  <section class="bg-canvas-soft border-t border-hairline">
+    <div class="page-container py-20 md:py-24">
+      <!-- Section Header -->
+      <div class="text-center mb-12">
+        <span class="font-mono text-xs text-mute uppercase tracking-wider">How it works</span>
+        <h2 class="mt-3 font-display text-3xl md:text-4xl font-semibold text-primary tracking-[-1.28px]">
+          Ancient wisdom, modern precision.
+        </h2>
+      </div>
+
+      <!-- 3-Up Grid -->
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        {features.map((feature, i) => (
+          <div class="bg-canvas border border-hairline rounded-lg p-6 shadow-level2 hover:shadow-level3 transition-all duration-300 group" style={`animation: slide-up 0.6s ease-out ${0.1 * (i + 1)}s both`}>
+            <div class="flex h-10 w-10 items-center justify-center rounded-lg bg-canvas-soft-2 text-primary mb-4 group-hover:bg-primary group-hover:text-on-primary transition-colors duration-300">
+              <span set:html={feature.icon} />
+            </div>
+            <h3 class="font-display text-lg font-semibold text-primary tracking-[-0.6px] mb-2">{feature.title}</h3>
+            <p class="text-sm text-body leading-relaxed">{feature.description}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ ZODIAC SHOWCASE ═══ -->
+  <section class="bg-canvas border-t border-hairline">
+    <div class="page-container py-20 md:py-24">
+      <div class="text-center mb-12">
+        <span class="font-mono text-xs text-mute uppercase tracking-wider">12 constellations</span>
+        <h2 class="mt-3 font-display text-3xl md:text-4xl font-semibold text-primary tracking-[-1.28px]">
+          Every sign has a stone.
+        </h2>
+        <p class="mt-3 text-base text-body max-w-lg mx-auto">Each zodiac constellation is governed by a celestial body, and each body resonates with a specific gemstone.</p>
+      </div>
+
+      <!-- Zodiac Grid -->
+      <div class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-3">
+        {zodiacSigns.map((sign, i) => (
+          <a 
+            href="/recommend" 
+            class="flex flex-col items-center gap-2 p-4 bg-canvas-soft border border-hairline rounded-lg hover:border-hairline-strong hover:shadow-level2 transition-all duration-300 group cursor-pointer"
+            style={`animation: scale-in 0.3s ease-out ${0.05 * i}s both`}
+          >
+            <span class="text-3xl group-hover:scale-110 transition-transform duration-300">{sign.symbol}</span>
+            <span class="text-xs font-semibold text-primary">{sign.name}</span>
+            <span class="text-[10px] text-mute font-mono">{sign.dates}</span>
+          </a>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ GEMSTONE SHOWCASE (DARK BAND) ═══ -->
+  <section class="bg-primary text-on-primary border-t border-hairline">
+    <div class="page-container py-20 md:py-24">
+      <div class="text-center mb-12">
+        <span class="font-mono text-xs text-on-primary/60 uppercase tracking-wider">The collection</span>
+        <h2 class="mt-3 font-display text-3xl md:text-4xl font-semibold text-on-primary tracking-[-1.28px]">
+          Curated gemstone catalog.
+        </h2>
+        <p class="mt-3 text-base text-on-primary/70 max-w-lg mx-auto">Each gemstone is selected based on traditional Vedic properties, planetary alignment, and therapeutic benefits.</p>
+      </div>
+
+      <!-- Gemstone Cards -->
+      <div class="grid grid-cols-2 md:grid-cols-3 gap-4">
+        {gemstones.map((gem, i) => (
+          <div 
+            class="bg-white/5 border border-white/10 rounded-lg p-5 hover:bg-white/10 hover:border-white/20 transition-all duration-300"
+            style={`animation: slide-up 0.6s ease-out ${0.1 * i}s both`}
+          >
+            <div class="flex items-center gap-3 mb-3">
+              <div class="h-8 w-8 rounded-md bg-white/10 flex items-center justify-center">
+                <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12l4 6-10 13L2 9Z"/><path d="M11 3 8 9l4 13 4-13-3-6"/><path d="M2 9h20"/></svg>
+              </div>
+              <div>
+                <h3 class="text-sm font-semibold text-on-primary">{gem.name}</h3>
+                <span class="text-[10px] font-mono text-on-primary/50">{gem.planet}</span>
+              </div>
+            </div>
+            <p class="text-xs text-on-primary/60 line-clamp-2 leading-relaxed">{gem.description?.slice(0, 100)}...</p>
+            <div class="mt-3 flex items-center justify-between">
+              <span class="text-[10px] font-mono text-on-primary/40">{gem.priceRange}</span>
+              <span class="text-[10px] font-semibold text-cyan">{gem.benefits?.[0] || 'Energy'}</span>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      <!-- CTA -->
+      <div class="text-center mt-10">
+        <a href="/catalog" class="inline-flex items-center gap-2 px-6 py-3 bg-canvas text-ink text-base font-medium rounded-[100px] hover:bg-canvas-soft transition-colors">
+          Explore Full Catalog
+          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ CTA BAND ═══ -->
+  <section class="bg-canvas-soft border-t border-hairline">
+    <div class="page-container py-20 md:py-24">
+      <div class="bg-canvas border border-hairline rounded-xl shadow-level4 p-8 md:p-12 text-center relative overflow-hidden">
+        <!-- Subtle mesh gradient -->
+        <div class="absolute inset-0 bg-mesh-gradient pointer-events-none"></div>
+        
+        <div class="relative">
+          <span class="font-mono text-xs text-mute uppercase tracking-wider">Free recommendation</span>
+          <h2 class="mt-3 font-display text-3xl md:text-4xl font-semibold text-primary tracking-[-1.28px]">
+            Find your gemstone today.
+          </h2>
+          <p class="mt-3 text-base text-body max-w-md mx-auto">Enter your date of birth and discover which gemstone resonates with your cosmic signature.</p>
+          <div class="mt-8">
+            <a href="/recommend" class="inline-flex items-center gap-2 px-8 py-3.5 bg-primary text-on-primary text-base font-medium rounded-[100px] hover:bg-body transition-colors shadow-level3">
+              Start Now — It's Free
+              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275Z"/></svg>
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</PublicLayout>

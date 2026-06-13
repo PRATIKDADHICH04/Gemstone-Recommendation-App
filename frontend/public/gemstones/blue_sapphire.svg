@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="100%" height="100%">
+  <defs>
+    <!-- Blue Sapphire Saturnian Glow -->
+    <radialGradient id="sapphire-blue-glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#0070f3" stop-opacity="0.35"/>
+      <stop offset="100%" stop-color="#0070f3" stop-opacity="0"/>
+    </radialGradient>
+    <!-- Facet colors -->
+    <linearGradient id="bl-light" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#60a5fa"/>
+      <stop offset="100%" stop-color="#3b82f6"/>
+    </linearGradient>
+    <linearGradient id="bl-mid" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#2563eb"/>
+      <stop offset="100%" stop-color="#1d4ed8"/>
+    </linearGradient>
+    <linearGradient id="bl-dark" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#1e3a8a"/>
+      <stop offset="100%" stop-color="#030712"/>
+    </linearGradient>
+    <linearGradient id="bl-highlight" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.55"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Ambient Glow -->
+  <circle cx="100" cy="100" r="90" fill="url(#sapphire-blue-glow)"/>
+
+  <!-- Cushion Cut Blue Sapphire Geometry -->
+  <!-- Outer points: rounded rectangle/cushion shape (50,50), (150,50), (150,150), (50,150) -->
+  <g transform="translate(0, 0)">
+    <!-- Base background -->
+    <rect x="40" y="40" width="120" height="120" rx="25" fill="url(#bl-dark)"/>
+
+    <!-- Step 1 outer facets -->
+    <path d="M 40,65 C 40,50 50,40 65,40 L 135,40 C 150,40 160,50 160,65 L 140,75 L 60,75 Z" fill="url(#bl-mid)"/>
+    <path d="M 160,65 C 160,80 160,120 160,135 C 160,150 150,160 135,160 L 120,140 L 140,75 Z" fill="url(#bl-light)"/>
+    <path d="M 135,160 C 120,160 80,160 65,160 C 50,160 40,150 40,135 L 60,125 L 120,140 Z" fill="url(#bl-dark)"/>
+    <path d="M 40,135 C 40,120 40,80 40,65 L 60,75 L 60,125 Z" fill="url(#bl-mid)"/>
+
+    <!-- Step 2 inner facets -->
+    <polygon points="60,75 140,75 130,90 70,90" fill="url(#bl-light)"/>
+    <polygon points="140,75 140,125 125,110 130,90" fill="url(#bl-light)"/>
+    <polygon points="140,125 60,125 75,110 125,110" fill="url(#bl-dark)"/>
+    <polygon points="60,125 60,75 70,90 75,110" fill="url(#bl-mid)"/>
+
+    <!-- Center Table facet -->
+    <rect x="70" y="90" width="60" height="20" fill="url(#bl-light)"/>
+    <polygon points="73,93 127,93 125,107 75,107" fill="url(#bl-highlight)"/>
+  </g>
+</svg>

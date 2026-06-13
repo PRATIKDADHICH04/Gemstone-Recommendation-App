@@ -1,0 +1,116 @@
+---
+import Layout from '../layouts/Layout.astro';
+import axios from 'axios';
+
+let errorMessage = '';
+
+if (Astro.request.method === 'POST') {
+  try {
+    const data = await Astro.request.formData();
+    const username = data.get('username');
+    const password = data.get('password');
+
+    if (!username || !password) {
+      errorMessage = 'Please provide both username and password.';
+    } else {
+      // Connect to Express Backend
+      const response = await axios.post('http://localhost:5000/api/auth/login', {
+        username,
+        password,
+      });
+
+      if (response.data && response.data.token) {
+        // Set secure HttpOnly cookie
+        Astro.cookies.set('token', response.data.token, {
+          path: '/',
+          httpOnly: true,
+          secure: process.env.NODE_ENV === 'production',
+          maxAge: 60 * 60 * 24 * 30, // 30 days
+        });
+
+        return Astro.redirect('/admin');
+      } else {
+        errorMessage = 'Authentication failed. Please try again.';
+      }
+    }
+  } catch (error) {
+    if (error.response && error.response.data && error.response.data.message) {
+      errorMessage = error.response.data.message;
+    } else {
+      errorMessage = 'Unable to connect to database server. Please ensure the backend is running.';
+    }
+  }
+}
+---
+
+<Layout title="Login — Astrologer CRM">
+  <main class="min-h-screen flex items-center justify-center bg-canvas-soft px-4 relative overflow-hidden bg-mesh-gradient">
+    <!-- Mesh glow atmospheric effect -->
+    <div class="absolute top-0 left-1/2 -translate-x-1/2 w-full max-w-7xl h-96 bg-mesh-gradient pointer-events-none"></div>
+
+    <div class="w-full max-w-[420px] z-10">
+      <!-- Error Message Banner -->
+      {errorMessage && (
+        <div class="mb-5 p-4 bg-red-500/10 border border-red-500/20 text-red-700 text-xs font-medium rounded-md flex items-start gap-2 animate-fade-in">
+          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 mt-0.5"><circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/></svg>
+          <p>{errorMessage}</p>
+        </div>
+      )}
+
+      <!-- Login Card -->
+      <div class="bg-canvas border border-hairline rounded-lg shadow-level5 p-8 relative">
+        <!-- Brand Indicator -->
+        <div class="flex items-center gap-2 mb-6 justify-center">
+          <div class="flex h-7 w-7 items-center justify-center rounded bg-primary text-white">
+            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275Z"/></svg>
+          </div>
+          <span class="font-display font-bold text-lg text-primary">AstraGem CRM</span>
+        </div>
+
+        <div class="text-center mb-6">
+          <h1 class="text-2xl font-semibold tracking-tight text-primary font-display">Sign in to advisor panel.</h1>
+          <p class="text-xs text-mute mt-1">Enter your administrative credentials below</p>
+        </div>
+
+        <!-- Form -->
+        <form method="POST" class="space-y-4">
+          <div>
+            <label for="username" class="block text-xs font-semibold text-mute uppercase tracking-wider mb-2">Username</label>
+            <input 
+              type="text" 
+              id="username" 
+              name="username" 
+              required 
+              placeholder="e.g. admin"
+              class="w-full px-3 h-10 border border-hairline hover:border-hairline-strong focus:border-primary focus:outline-none rounded text-sm bg-canvas text-primary placeholder-mute transition-colors"
+            />
+          </div>
+
+          <div>
+            <label for="password" class="block text-xs font-semibold text-mute uppercase tracking-wider mb-2">Password</label>
+            <input 
+              type="password" 
+              id="password" 
+              name="password" 
+              required 
+              placeholder="••••••••"
+              class="w-full px-3 h-10 border border-hairline hover:border-hairline-strong focus:border-primary focus:outline-none rounded text-sm bg-canvas text-primary placeholder-mute transition-colors"
+            />
+          </div>
+
+          <button 
+            type="submit" 
+            class="w-full h-10 bg-primary hover:bg-body text-white font-semibold text-sm rounded transition-colors cursor-pointer flex items-center justify-center gap-1.5"
+          >
+            Continue
+            <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+          </button>
+        </form>
+
+        <p class="text-center text-[10px] text-mute mt-6">
+          Authorized administrative access only.
+        </p>
+      </div>
+    </div>
+  </main>
+</Layout>
