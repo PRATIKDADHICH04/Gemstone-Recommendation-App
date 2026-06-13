@@ -2,7 +2,7 @@
 import AdminLayout from '../../../layouts/AdminLayout.astro';
 
 
-import axios from 'axios';
+import api from '../../../utils/api';
 import fallbackData from '../../../config/fallbackData';
 
 const token = Astro.cookies.get('token')?.value;
@@ -19,8 +19,8 @@ let errorMessage = '';
 // Fetch lists for select dropdowns
 try {
   const headers = { Authorization: `Bearer ${token}` };
-  const clientsRes = await axios.get('http://localhost:5000/api/clients', { headers });
-  const gemsRes = await axios.get('http://localhost:5000/api/gemstones');
+  const clientsRes = await api.get('/api/clients', { headers });
+  const gemsRes = await api.get('/api/gemstones');
   
   clients = clientsRes.data;
   gemstones = gemsRes.data;
@@ -46,7 +46,7 @@ if (Astro.request.method === 'POST') {
     } else {
       let session = null;
       try {
-        const response = await axios.post('http://localhost:5000/api/consultations', {
+        const response = await api.post('/api/consultations', {
           client, topic, summary, notes, gemstoneRecommended
         }, {
           headers: { Authorization: `Bearer ${token}` }

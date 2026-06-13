@@ -2,7 +2,7 @@
 import AdminLayout from '../../../layouts/AdminLayout.astro';
 
 
-import axios from 'axios';
+import api from '../../../utils/api';
 import fallbackData from '../../../config/fallbackData';
 
 const token = Astro.cookies.get('token')?.value;
@@ -21,7 +21,7 @@ try {
   if (search) params.search = search;
   if (zodiac) params.zodiac = zodiac;
   
-  const response = await axios.get('http://localhost:5000/api/clients', { 
+  const response = await api.get('/api/clients', { 
     headers,
     params
   });

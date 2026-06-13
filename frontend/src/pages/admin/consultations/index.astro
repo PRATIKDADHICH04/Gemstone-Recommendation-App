@@ -2,7 +2,7 @@
 import AdminLayout from '../../../layouts/AdminLayout.astro';
 
 
-import axios from 'axios';
+import api from '../../../utils/api';
 import fallbackData from '../../../config/fallbackData';
 
 const token = Astro.cookies.get('token')?.value;
@@ -18,7 +18,7 @@ try {
   const params = {};
   if (search) params.search = search;
   
-  const response = await axios.get('http://localhost:5000/api/consultations', { 
+  const response = await api.get('/api/consultations', { 
     headers,
     params
   });

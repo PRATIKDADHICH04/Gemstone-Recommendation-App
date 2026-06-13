@@ -1,6 +1,6 @@
 ---
 import AdminLayout from '../../../layouts/AdminLayout.astro';
-import axios from 'axios';
+import api from '../../../utils/api';
 import fallbackData from '../../../config/fallbackData';
 
 const token = Astro.cookies.get('token')?.value;
@@ -13,7 +13,7 @@ let successMessage = '';
 // Load gemstones
 const loadGemstones = async () => {
   try {
-    const response = await axios.get('http://localhost:5000/api/gemstones');
+    const response = await api.get('/api/gemstones');
     gemstones = response.data;
     dbStatus = true;
   } catch (err) {
@@ -57,7 +57,7 @@ if (Astro.request.method === 'POST') {
 
         try {
           const headers = { Authorization: `Bearer ${token}` };
-          await axios.post('http://localhost:5000/api/gemstones', newGem, { headers });
+          await api.post('/api/gemstones', newGem, { headers });
         } catch (e) {
           // Offline fallback creation
           const inMemoryGem = {
@@ -73,7 +73,7 @@ if (Astro.request.method === 'POST') {
       const gemId = data.get('gemId')?.toString();
       try {
         const headers = { Authorization: `Bearer ${token}` };
-        await axios.delete(`http://localhost:5000/api/gemstones/${gemId}`, { headers });
+        await api.delete(`/api/gemstones/${gemId}`, { headers });
       } catch (e) {
         const index = fallbackData.gemstones.findIndex(g => g._id === gemId);
         if (index !== -1) fallbackData.gemstones.splice(index, 1);

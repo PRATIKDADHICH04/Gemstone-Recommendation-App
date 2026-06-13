@@ -2,7 +2,7 @@
 import AdminLayout from '../../../layouts/AdminLayout.astro';
 
 
-import axios from 'axios';
+import api from '../../../utils/api';
 import fallbackData from '../../../config/fallbackData';
 import { getZodiacSign } from '../../../utils/zodiac';
 
@@ -43,7 +43,7 @@ if (Astro.request.method === 'POST') {
     } else {
       try {
         // Try posting to Express API
-        const response = await axios.post('http://localhost:5000/api/clients', {
+        const response = await api.post('/api/clients', {
           name, dob, tob, pob, gender, email, phone, notes
         }, {
           headers: { Authorization: `Bearer ${token}` }

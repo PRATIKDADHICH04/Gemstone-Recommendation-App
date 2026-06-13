@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="100%" height="100%">
+  <defs>
+    <!-- Background glow -->
+    <radialGradient id="glow" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#b85c00" stop-opacity="0.3"/>
+      <stop offset="100%" stop-color="#b85c00" stop-opacity="0"/>
+    </radialGradient>
+    <!-- Facet Gradients -->
+    <linearGradient id="amber-light" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#ff9933"/>
+      <stop offset="100%" stop-color="#d46a00"/>
+    </linearGradient>
+    <linearGradient id="amber-mid" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#d46a00"/>
+      <stop offset="100%" stop-color="#994d00"/>
+    </linearGradient>
+    <linearGradient id="amber-dark" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#994d00"/>
+      <stop offset="100%" stop-color="#592d00"/>
+    </linearGradient>
+    <linearGradient id="highlight" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.6"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Ambient Glow -->
+  <circle cx="100" cy="100" r="90" fill="url(#glow)"/>
+
+  <!-- Hessonite Faceted Geometry -->
+  <g transform="translate(10, 10)">
+    <!-- Bottom facet -->
+    <polygon points="90,170 130,155 90,130 50,155" fill="url(#amber-dark)"/>
+    <polygon points="130,155 160,110 130,100 90,130" fill="url(#amber-mid)"/>
+    <polygon points="50,155 90,130 70,100 40,110" fill="url(#amber-dark)"/>
+    
+    <!-- Side facets -->
+    <polygon points="160,110 170,60 120,60 130,100" fill="url(#amber-mid)"/>
+    <polygon points="40,110 70,100 80,60 30,60" fill="url(#amber-dark)"/>
+    
+    <!-- Top-side facets -->
+    <polygon points="170,60 145,20 100,20 120,60" fill="url(#amber-light)"/>
+    <polygon points="30,60 80,60 100,20 55,20" fill="url(#amber-mid)"/>
+    
+    <!-- Center Table facet -->
+    <polygon points="100,20 120,60 90,130 80,60" fill="url(#amber-light)"/>
+    <polygon points="80,60 120,60 130,100 90,130 70,100" fill="url(#amber-light)"/>
+    
+    <!-- High gloss overlay -->
+    <polygon points="90,30 110,55 90,85 75,55" fill="url(#highlight)"/>
+  </g>
+</svg>

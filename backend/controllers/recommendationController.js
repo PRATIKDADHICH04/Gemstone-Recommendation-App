@@ -1,4 +1,5 @@
 const RecommendationRule = require("../models/RecommendationRule");
+const Client = require("../models/Client");
 const { getZodiacSign } = require("../utils/zodiac");
 const { getConnectionStatus } = require("../config/db");
 const fallbackData = require("../config/fallbackData");
@@ -10,7 +11,7 @@ const fallbackData = require("../config/fallbackData");
  */
 const recommendGemstone = async (req, res, next) => {
   try {
-    const { name, dob } = req.body;
+    const { name, dob, email, phone, gender, weight, tob, pob } = req.body;
 
     if (!name || !dob) {
       res.status(400);
@@ -41,6 +42,60 @@ const recommendGemstone = async (req, res, next) => {
       const fallbackRule = fallbackData.getPopulatedRule(zodiacSign);
       if (fallbackRule) {
         rule = fallbackRule;
+      }
+    }
+
+    // CRM AUTO-SAVE: Register seeker as a Client in MongoDB or fallback memory
+    let recommendedGemstoneId = rule ? (rule.gemstoneId?._id || rule.gemstoneId) : null;
+    const ZODIAC_PLANETS = {
+      Aries: "Mars", Taurus: "Venus", Gemini: "Mercury", Cancer: "Moon",
+      Leo: "Sun", Virgo: "Mercury", Libra: "Venus", Scorpio: "Mars",
+      Sagittarius: "Jupiter", Capricorn: "Saturn", Aquarius: "Saturn", Pisces: "Jupiter"
+    };
+    const rulingPlanet = ZODIAC_PLANETS[zodiacSign] || "Unknown";
+    const notesStr = `Public recommendation seeker. Body weight: ${weight || 'N/A'} kg.`;
+
+    if (getConnectionStatus()) {
+      try {
+        let existingClient = null;
+        if (email) {
+          existingClient = await Client.findOne({ email });
+        }
+        if (!existingClient) {
+          await Client.create({
+            name,
+            dob,
+            tob: tob || "12:00",
+            pob: pob || "Unknown",
+            gender: gender || "Other",
+            email: email || "",
+            phone: phone || "",
+            notes: notesStr,
+            zodiacSign,
+            rulingPlanet,
+            recommendedGemstone: recommendedGemstoneId,
+          });
+        }
+      } catch (e) {
+        console.error("Failed to auto-save client to database:", e);
+      }
+    } else {
+      // Offline fallback auto-save
+      let existingClient = email ? fallbackData.clients.find(c => c.email === email) : null;
+      if (!existingClient) {
+        fallbackData.createClient({
+          name,
+          dob,
+          tob: tob || "12:00",
+          pob: pob || "Unknown",
+          gender: gender || "Other",
+          email: email || "",
+          phone: phone || "",
+          notes: notesStr,
+          zodiacSign,
+          rulingPlanet,
+          recommendedGemstone: recommendedGemstoneId,
+        });
       }
     }
 

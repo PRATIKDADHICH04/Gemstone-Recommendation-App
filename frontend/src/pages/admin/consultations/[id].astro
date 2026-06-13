@@ -3,7 +3,7 @@ import AdminLayout from '../../../layouts/AdminLayout.astro';
 
 
 import AudioPlayer from '../../../components/AudioPlayer.astro';
-import axios from 'axios';
+import api from '../../../utils/api';
 import fallbackData from '../../../config/fallbackData';
 
 const token = Astro.cookies.get('token')?.value;
@@ -17,7 +17,7 @@ let errorMessage = '';
 const loadData = async () => {
   try {
     const headers = { Authorization: `Bearer ${token}` };
-    const response = await axios.get(`http://localhost:5000/api/consultations/${id}`, { headers });
+    const response = await api.get(`/api/consultations/${id}`, { headers });
     session = response.data;
     dbStatus = true;
   } catch (err) {
@@ -37,7 +37,7 @@ if (Astro.request.method === 'POST') {
     
     try {
       // Direct REST API put or update
-      await axios.put(`http://localhost:5000/api/consultations/${id}`, { notes }, {
+      await api.put(`/api/consultations/${id}`, { notes }, {
         headers: { Authorization: `Bearer ${token}` }
       });
     } catch (e) {

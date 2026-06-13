@@ -25,7 +25,7 @@ The app features a public astrological suggestion portal and a comprehensive, JW
 
 ## 🛠️ Tech Stack
 
-* **Frontend**: React (Vite), Tailwind CSS v4, Axios, React Router, Lucide React (Icons).
+* **Frontend**: Astro v6, Tailwind CSS v4, Axios, Native Astro Layouts/Pages.
 * **Backend**: Node.js, Express.js (REST API, Controllers/Routes pattern, CORS, Express JSON parser).
 * **Database**: MongoDB, Mongoose (Schemas, Population, Validation).
 * **Security**: JWT Authentication (jsonwebtoken), Password hashing (bcryptjs).
@@ -35,27 +35,33 @@ The app features a public astrological suggestion portal and a comprehensive, JW
 ## 📁 Directory Structure
 
 ```
-Gem Stone App/
+AstraGem/
 ├── backend/
 │   ├── config/
-│   │   └── db.js                 # Database connection config
+│   │   ├── db.js                 # Database connection config
+│   │   └── fallbackData.js       # Offline mode mock database fallback
 │   ├── controllers/
 │   │   ├── authController.js     # Admin login & info controllers
+│   │   ├── clientController.js   # CRM client management controllers
+│   │   ├── consultationController.js # Audio consultation recording log controllers
 │   │   ├── gemstoneController.js # CRUD controllers for Gemstones
-│   │   ├── ruleController.js     # CRUD controllers for Zodiac rules
-│   │   └── recommendationController.js # Public zodiac reading computation
+│   │   ├── recommendationController.js # Public zodiac reading computation
+│   │   └── ruleController.js     # CRUD controllers for Zodiac rules
 │   ├── middleware/
 │   │   ├── authMiddleware.js     # JWT token validation
 │   │   └── errorMiddleware.js    # Global API error boundary handler
 │   ├── models/
 │   │   ├── Admin.js              # Admin schema & password hooks
+│   │   ├── Client.js             # Client schema & calculated values
+│   │   ├── Consultation.js       # Consultation recording log schema
 │   │   ├── Gemstone.js           # Gemstone schema
 │   │   └── RecommendationRule.js # Zodiac mapping rule schema
 │   ├── routes/
 │   │   ├── authRoutes.js         # /api/auth routes
+│   │   ├── clientRoutes.js       # /api/clients routes
+│   │   ├── consultationRoutes.js # /api/consultations routes
 │   │   ├── gemstoneRoutes.js     # /api/gemstones routes
-│   │   ├── ruleRoutes.js         # /api/rules routes
-│   │   └── recommendationRoutes.js # /api/recommend routes
+│   │   └── ruleRoutes.js         # /api/rules routes
 │   ├── utils/
 │   │   ├── zodiac.js             # DOB-to-Zodiac algorithm
 │   │   └── seed.js               # Database seeding utility
@@ -64,29 +70,50 @@ Gem Stone App/
 │   └── server.js                 # API server entry point
 ├── frontend/
 │   ├── public/
-│   │   └── gemstones/            # Gemstone images assets folder
+│   │   ├── gemstones/            # Gemstone SVG assets folder
+│   │   └── favicon.svg           # Application favicon
 │   ├── src/
 │   │   ├── components/
-│   │   │   ├── Navbar.jsx        # Glassmorphism header navbar
-│   │   │   ├── PrivateRoute.jsx  # Security gate for admin paths
-│   │   ├── context/
-│   │   │   └── AuthContext.jsx   # Global JWT state provider
+│   │   │   ├── AudioPlayer.astro # Custom audio player for recording playback
+│   │   │   ├── DashboardStats.astro # Admin dashboard metrics widget
+│   │   │   ├── Footer.astro      # Public footer component
+│   │   │   ├── Navbar.astro      # Shared navbar component
+│   │   ├── config/
+│   │   │   └── fallbackData.js   # Local in-memory fallback datasets
+│   │   ├── layouts/
+│   │   │   ├── Layout.astro      # Main base HTML template
+│   │   │   ├── AdminLayout.astro # Sidebar CRM administrative shell
+│   │   │   └── PublicLayout.astro # Public-facing website layout
+│   │   ├── middleware.js         # Astro page request interceptor for JWT route guard
 │   │   ├── pages/
-│   │   │   ├── Home.jsx          # Public calculation form & results panel
-│   │   │   ├── Login.jsx         # Admin credential portal
-│   │   │   ├── Dashboard.jsx     # Admin landing stats panel
-│   │   │   ├── ManageGemstones.jsx # Gemstone CRUD dashboard
-│   │   │   └── ManageRules.jsx     # Rules CRUD mapping builder
-│   │   ├── services/
-│   │   │   └── api.js            # Axios client with request interceptor
-│   │   ├── App.css               # Cleared file
-│   │   ├── App.jsx               # Application routes & global layout shell
-│   │   ├── index.css             # Tailwind v4 configuration and keyframes
-│   │   └── main.jsx              # React mounting root
-│   ├── tailwind.config.js        # Tailwind settings
-│   ├── vite.config.js            # Vite compiler configuration with local proxy
-│   └── package.json              # Frontend packages configuration
-└── README.md                     # Documentation
+│   │   │   ├── index.astro       # Public homepage
+│   │   │   ├── catalog/
+│   │   │   │   └── index.astro   # Public gemstone collection directory
+│   │   │   ├── recommend.astro   # Public astrological calculation form
+│   │   │   ├── about.astro       # Astrological references background page
+│   │   │   ├── login.astro       # Administrative JWT log-in portal
+│   │   │   ├── logout.astro      # Session clear route
+│   │   │   ├── rules.astro       # Redirect back-door to /admin/rules
+│   │   │   └── admin/
+│   │   │       ├── index.astro   # Main dashboard overview metrics
+│   │   │       ├── rules.astro   # Manage zodiac mappings & readings
+│   │   │       ├── settings.astro # Admin password profile settings
+│   │   │       ├── clients/
+│   │   │       │   ├── index.astro # Directory search & seeker registry
+│   │   │       │   ├── [id].astro  # Seeker birth chart & notes log
+│   │   │       │   └── new.astro   # Register client questionnaire
+│   │   │       └── consultations/
+│   │   │           ├── index.astro # Consultation recordings list
+│   │   │           ├── [id].astro  # Audio recording playback & dialogue logs
+│   │   │           └── new.astro   # consultation logger
+│   │   ├── styles/
+│   │   │   ├── global.css        # Global CSS rules
+│   │   │   └── design-tokens.css # Color variables and layout tokens
+│   │   ├── utils/
+│   │   │   ├── api.js            # Shared Axios client module
+│   │   │   └── zodiac.js         # DOB-to-Zodiac algorithm
+│   │   └── package.json          # Frontend packages configuration
+└── README.md                     # Project documentation
 ```
 
 ---

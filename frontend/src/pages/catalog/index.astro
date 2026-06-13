@@ -1,6 +1,6 @@
 ---
 import PublicLayout from '../../layouts/PublicLayout.astro';
-import axios from 'axios';
+import api from '../../utils/api';
 import fallbackData from '../../config/fallbackData';
 
 let gemstones = [];
@@ -8,8 +8,8 @@ let rules = [];
 
 try {
   const [gemstonesRes, rulesRes] = await Promise.all([
-    axios.get('http://localhost:5000/api/gemstones'),
-    axios.get('http://localhost:5000/api/rules'),
+    api.get('/api/gemstones'),
+    api.get('/api/rules'),
   ]);
   gemstones = gemstonesRes.data;
   rules = rulesRes.data;

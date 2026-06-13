@@ -2,7 +2,7 @@
 import AdminLayout from '../../../layouts/AdminLayout.astro';
 
 
-import axios from 'axios';
+import api from '../../../utils/api';
 import fallbackData from '../../../config/fallbackData';
 
 const token = Astro.cookies.get('token')?.value;
@@ -17,7 +17,7 @@ let errorMessage = '';
 const loadData = async () => {
   try {
     const headers = { Authorization: `Bearer ${token}` };
-    const response = await axios.get(`http://localhost:5000/api/clients/${id}`, { headers });
+    const response = await api.get(`/api/clients/${id}`, { headers });
     client = response.data.client;
     consultations = response.data.consultations;
     dbStatus = true;
@@ -43,7 +43,7 @@ if (Astro.request.method === 'POST') {
 
     if (action === 'delete') {
       try {
-        await axios.delete(`http://localhost:5000/api/clients/${id}`, {
+        await api.delete(`/api/clients/${id}`, {
           headers: { Authorization: `Bearer ${token}` }
         });
       } catch (e) {
@@ -55,7 +55,7 @@ if (Astro.request.method === 'POST') {
     if (action === 'update_notes') {
       const notes = data.get('notes')?.toString().trim() || '';
       try {
-        await axios.put(`http://localhost:5000/api/clients/${id}`, { notes }, {
+        await api.put(`/api/clients/${id}`, { notes }, {
           headers: { Authorization: `Bearer ${token}` }
         });
       } catch (e) {

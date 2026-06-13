@@ -1,22 +1,56 @@
 ---
 import PublicLayout from '../layouts/PublicLayout.astro';
-import axios from 'axios';
+import api from '../utils/api';
 import fallbackData from '../config/fallbackData';
 import { getZodiacSign } from '../utils/zodiac';
 
 let result = null;
 let error = '';
 
+// Form inputs preservation
+let nameVal = '';
+let emailVal = '';
+let countryCodeVal = '+91';
+let phoneVal = '';
+let genderVal = 'Male';
+let weightVal = '';
+let dobVal = '';
+let tobHourVal = '12';
+let tobMinuteVal = '00';
+let tobAmpmVal = 'PM';
+let pobVal = '';
+
 if (Astro.request.method === 'POST') {
   const data = await Astro.request.formData();
-  const name = data.get('name')?.toString().trim();
-  const dob = data.get('dob')?.toString();
+  nameVal = data.get('name')?.toString().trim() || '';
+  emailVal = data.get('email')?.toString().trim() || '';
+  countryCodeVal = data.get('countryCode')?.toString().trim() || '+91';
+  phoneVal = data.get('phone')?.toString().trim() || '';
+  genderVal = data.get('gender')?.toString().trim() || 'Male';
+  weightVal = data.get('weight')?.toString().trim() || '';
+  dobVal = data.get('dob')?.toString() || '';
+  tobHourVal = data.get('tobHour')?.toString() || '12';
+  tobMinuteVal = data.get('tobMinute')?.toString() || '00';
+  tobAmpmVal = data.get('tobAmpm')?.toString() || 'PM';
+  pobVal = data.get('pob')?.toString().trim() || '';
 
-  if (!name || !dob) {
+  const fullPhone = phoneVal ? `${countryCodeVal} ${phoneVal}` : '';
+  const fullTob = `${tobHourVal}:${tobMinuteVal} ${tobAmpmVal}`;
+
+  if (!nameVal || !dobVal) {
     error = 'Please provide both your name and date of birth.';
   } else {
     try {
-      const res = await axios.post('http://localhost:5000/api/recommend', { name, dob });
+      const res = await api.post('/api/recommend', { 
+        name: nameVal, 
+        dob: dobVal,
+        email: emailVal,
+        phone: fullPhone,
+        gender: genderVal,
+        weight: weightVal,
+        tob: fullTob,
+        pob: pobVal
+      });
       const apiData = res.data;
       if (apiData.recommendation) {
         result = {
@@ -40,13 +74,13 @@ if (Astro.request.method === 'POST') {
     } catch (err) {
       // Offline fallback
       try {
-        const zodiacSign = getZodiacSign(new Date(dob));
+        const zodiacSign = getZodiacSign(new Date(dobVal));
         const rule = fallbackData.rules.find(r => r.zodiacSign === zodiacSign);
         if (rule) {
           const gemstone = fallbackData.gemstones.find(g => g._id === (typeof rule.gemstoneId === 'object' ? rule.gemstoneId._id : rule.gemstoneId));
           result = {
-            name,
-            dob,
+            name: nameVal,
+            dob: dobVal,
             zodiacSign,
             rule: { ...rule, gemstoneId: gemstone },
           };
@@ -66,169 +100,397 @@ const zodiacSymbols = {
   'Leo': '♌', 'Virgo': '♍', 'Libra': '♎', 'Scorpio': '♏',
   'Sagittarius': '♐', 'Capricorn': '♑', 'Aquarius': '♒', 'Pisces': '♓',
 };
+
+// Wear Guidelines data
+const gemstoneWearGuidelines = [
+  { name: "Yellow Sapphire (पुखराज)", finger: "Index Finger (तर्जनी)", file: "yellow_sapphire.svg" },
+  { name: "Cat's Eye (लहसुनिया)", finger: "Middle Finger (मध्यमा)", file: "cats_eye.svg" },
+  { name: "Blue Sapphire (नीलम)", finger: "Middle Finger (मध्यमा)", file: "blue_sapphire.svg" },
+  { name: "Opal (दूधिया पत्थर)", finger: "Middle Finger (मध्यमा)", file: "opal.svg" },
+  { name: "Hessonite (गोमेद)", finger: "Middle Finger (मध्यमा)", file: "hessonite.svg" },
+  { name: "Ruby (माणिक्य)", finger: "Ring Finger (अनामिका)", file: "ruby.svg" },
+  { name: "Red Coral (मूंगा)", finger: "Ring Finger (अनामिका)", file: "red_coral.svg" },
+  { name: "Emerald (पन्ना)", finger: "Little Finger (कनिष्ठ / सबसे छोटी उँगली)", file: "emerald.svg" },
+  { name: "Pearl (मोती)", finger: "Little Finger (कनिष्ठ / सबसे छोटी उँगली)", file: "pearl.svg" },
+];
 ---
 
-<PublicLayout title="Get Your Gemstone Recommendation — AstraGem" description="Enter your date of birth and discover which Vedic gemstone aligns with your zodiac constellation.">
-
-  <!-- Hero Header -->
-  <section class="bg-canvas border-b border-hairline relative overflow-hidden">
-    <div class="absolute inset-0 bg-mesh-gradient pointer-events-none"></div>
-    <div class="relative page-container py-16 md:py-20 text-center">
-      <span class="font-mono text-xs text-mute uppercase tracking-wider">Free recommendation</span>
-      <h1 class="mt-3 font-display text-4xl md:text-5xl font-semibold text-primary tracking-[-2.4px]">
-        Find your gemstone.
+<PublicLayout title="Free Accurate Gemstone Recommendation — AstraGem" description="Compute your Vedic gemstone recommendation using date of birth and birth time.">
+  
+  <div class="min-h-screen py-10 px-4 md:px-6 font-sans text-gray-800" style="background-color: #FAF6F0;">
+    
+    <!-- Header Title -->
+    <div class="text-center mb-10 mt-4">
+      <h1 class="font-serif text-3xl md:text-4xl font-semibold text-gray-900 leading-tight">
+        Free Accurate Gemstone Recommendation
       </h1>
-      <p class="mt-3 text-lg text-body max-w-lg mx-auto">
-        Enter your name and date of birth below. Our algorithm will compute your zodiac sign and recommend the ideal gemstone.
-      </p>
     </div>
-  </section>
 
-  <section class="bg-canvas-soft">
-    <div class="page-container py-12 md:py-16 max-w-2xl mx-auto">
-
-      <!-- Form Card -->
-      <div class="bg-canvas border border-hairline rounded-xl shadow-level4 p-8 md:p-10 relative overflow-hidden">
+    <!-- Dual Column Grid -->
+    <div class="max-w-[1300px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+      
+      <!-- Left Column: Form -->
+      <div class="lg:col-span-7 bg-white border border-[#e5dec9] rounded-lg shadow-sm p-6 md:p-8">
         
+        <h2 class="font-serif text-2xl text-[#7A3F1F] mb-6 font-semibold border-b border-[#FAF6F0] pb-4">
+          Free Gemstone Calculator by Date of Birth & Kundali
+        </h2>
+
         {error && (
-          <div class="mb-6 p-4 bg-error-soft/30 border border-error/20 text-error-deep text-sm font-medium rounded-lg flex items-start gap-2 animate-[fade-in_0.3s_ease-out_both]">
+          <div class="mb-6 p-4 bg-red-50 border border-red-200 text-red-700 text-sm font-medium rounded-lg flex items-start gap-2">
             <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="shrink-0 mt-0.5"><circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/></svg>
             <p>{error}</p>
           </div>
         )}
 
-        <form method="POST" id="recommend-form" class="space-y-5" novalidate>
+        <form method="POST" id="recommend-form" class="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-4" novalidate>
+          
+          <!-- Name -->
           <div>
-            <label for="name" class="block text-xs font-semibold text-mute uppercase tracking-wider mb-2 font-mono">Your Name</label>
+            <label for="name" class="block text-xs font-bold text-gray-700 mb-1.5">Enter your name:</label>
             <input 
               type="text" 
               id="name" 
               name="name" 
               required 
-              placeholder="e.g. Pratik Sharma"
-              value={result?.name || ''}
-              class="w-full px-4 h-12 border border-hairline hover:border-hairline-strong focus:border-primary focus:outline-none rounded-md text-base bg-canvas text-primary placeholder-mute transition-colors"
+              placeholder="Enter Your Name"
+              value={nameVal}
+              class="w-full px-3 h-10 border border-gray-300 rounded focus:border-[#7A3F1F] focus:ring-1 focus:ring-[#7A3F1F] focus:outline-none text-sm bg-white text-gray-900"
             />
-            <p id="name-error" class="hidden mt-1.5 text-xs text-error font-medium">Please enter your name.</p>
+            <p id="name-error" class="hidden mt-1 text-xs text-red-600 font-medium">Please enter your name.</p>
           </div>
 
+          <!-- Email -->
           <div>
-            <label for="dob" class="block text-xs font-semibold text-mute uppercase tracking-wider mb-2 font-mono">Date of Birth</label>
+            <label for="email" class="block text-xs font-bold text-gray-700 mb-1.5">Enter your email:</label>
+            <input 
+              type="email" 
+              id="email" 
+              name="email" 
+              required 
+              placeholder="Enter Your Email Address"
+              value={emailVal}
+              class="w-full px-3 h-10 border border-gray-300 rounded focus:border-[#7A3F1F] focus:ring-1 focus:ring-[#7A3F1F] focus:outline-none text-sm bg-white text-gray-900"
+            />
+            <p id="email-error" class="hidden mt-1 text-xs text-red-600 font-medium">Please enter a valid email.</p>
+          </div>
+
+          <!-- Phone Number -->
+          <div>
+            <label for="phone" class="block text-xs font-bold text-gray-700 mb-1.5">Enter your phone number:</label>
+            <div class="flex gap-2">
+              <select 
+                id="country-code" 
+                name="countryCode" 
+                class="px-2 h-10 border border-gray-300 rounded bg-white text-xs text-gray-900 focus:border-[#7A3F1F] focus:outline-none"
+              >
+                <option value="+91" selected={countryCodeVal === '+91'}>IN (+91)</option>
+                <option value="+1" selected={countryCodeVal === '+1'}>US (+1)</option>
+                <option value="+44" selected={countryCodeVal === '+44'}>UK (+44)</option>
+                <option value="+61" selected={countryCodeVal === '+61'}>AU (+61)</option>
+                <option value="+971" selected={countryCodeVal === '+971'}>AE (+971)</option>
+              </select>
+              <input 
+                type="tel" 
+                id="phone" 
+                name="phone" 
+                required 
+                placeholder="Enter Your Mobile"
+                value={phoneVal}
+                class="flex-1 px-3 h-10 border border-gray-300 rounded focus:border-[#7A3F1F] focus:ring-1 focus:ring-[#7A3F1F] focus:outline-none text-sm bg-white text-gray-900"
+              />
+            </div>
+            <p id="phone-error" class="hidden mt-1 text-xs text-red-600 font-medium">Please enter your phone number.</p>
+          </div>
+
+          <!-- Gender -->
+          <div>
+            <label for="gender" class="block text-xs font-bold text-gray-700 mb-1.5">Enter your gender:</label>
+            <select 
+              id="gender" 
+              name="gender" 
+              required
+              class="w-full px-3 h-10 border border-gray-300 rounded bg-white text-sm text-gray-900 focus:border-[#7A3F1F] focus:outline-none"
+            >
+              <option value="Male" selected={genderVal === 'Male'}>Male</option>
+              <option value="Female" selected={genderVal === 'Female'}>Female</option>
+              <option value="Other" selected={genderVal === 'Other'}>Other</option>
+            </select>
+          </div>
+
+          <!-- Body Weight -->
+          <div>
+            <label for="weight" class="block text-xs font-bold text-gray-700 mb-1.5">Body weight (in kg):</label>
+            <input 
+              type="number" 
+              id="weight" 
+              name="weight" 
+              required 
+              placeholder="Enter Your Weight"
+              value={weightVal}
+              class="w-full px-3 h-10 border border-gray-300 rounded focus:border-[#7A3F1F] focus:ring-1 focus:ring-[#7A3F1F] focus:outline-none text-sm bg-white text-gray-900"
+            />
+            <p id="weight-error" class="hidden mt-1 text-xs text-red-600 font-medium">Please enter your body weight.</p>
+          </div>
+
+          <!-- Birth Date -->
+          <div>
+            <label for="dob" class="block text-xs font-bold text-gray-700 mb-1.5">Enter your birth date:</label>
             <input 
               type="date" 
               id="dob" 
               name="dob" 
               required
-              value={result?.dob || ''}
-              class="w-full px-4 h-12 border border-hairline hover:border-hairline-strong focus:border-primary focus:outline-none rounded-md text-base bg-canvas text-primary transition-colors"
+              value={dobVal}
+              class="w-full px-3 h-10 border border-gray-300 rounded focus:border-[#7A3F1F] focus:ring-1 focus:ring-[#7A3F1F] focus:outline-none text-sm bg-white text-gray-900 font-mono"
             />
-            <p id="dob-error" class="hidden mt-1.5 text-xs text-error font-medium">Please select your date of birth.</p>
+            <p id="dob-error" class="hidden mt-1 text-xs text-red-600 font-medium">Please select your date of birth.</p>
           </div>
 
-          <button 
-            type="submit" 
-            id="submit-btn"
-            class="w-full h-12 bg-primary hover:bg-body text-on-primary font-semibold text-base rounded-[100px] transition-colors cursor-pointer flex items-center justify-center gap-2 shadow-level2"
-          >
-            <span id="submit-text">Compute Recommendation</span>
-            <svg id="submit-icon" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275Z"/></svg>
-            <svg id="submit-spinner" class="hidden animate-spin" xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg>
-          </button>
+          <!-- Birth Time -->
+          <div>
+            <label for="tob-hour" class="block text-xs font-bold text-gray-700 mb-1.5">Enter your birth time:</label>
+            <div class="flex gap-2">
+              <select 
+                id="tob-hour" 
+                name="tobHour" 
+                required 
+                class="flex-1 px-2 h-10 border border-gray-300 rounded bg-white text-sm text-gray-900 focus:outline-none"
+              >
+                {Array.from({ length: 12 }, (_, i) => (i + 1).toString().padStart(2, '0')).map(h => (
+                  <option value={h} selected={tobHourVal === h}>{h}</option>
+                ))}
+              </select>
+              <select 
+                id="tob-minute" 
+                name="tobMinute" 
+                required 
+                class="flex-1 px-2 h-10 border border-gray-300 rounded bg-white text-sm text-gray-900 focus:outline-none"
+              >
+                {Array.from({ length: 60 }, (_, i) => i.toString().padStart(2, '0')).map(m => (
+                  <option value={m} selected={tobMinuteVal === m}>{m}</option>
+                ))}
+              </select>
+              <select 
+                id="tob-ampm" 
+                name="tobAmpm" 
+                required 
+                class="px-2 h-10 border border-gray-300 rounded bg-white text-sm text-gray-900 focus:outline-none"
+              >
+                <option value="AM" selected={tobAmpmVal === 'AM'}>AM</option>
+                <option value="PM" selected={tobAmpmVal === 'PM'}>PM</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Birth Place -->
+          <div>
+            <label for="pob" class="block text-xs font-bold text-gray-700 mb-1.5">Enter your birth place:</label>
+            <input 
+              type="text" 
+              id="pob" 
+              name="pob" 
+              required 
+              placeholder="Enter Birth Place Here"
+              value={pobVal}
+              class="w-full px-3 h-10 border border-gray-300 rounded focus:border-[#7A3F1F] focus:ring-1 focus:ring-[#7A3F1F] focus:outline-none text-sm bg-white text-gray-900"
+            />
+            <p id="pob-error" class="hidden mt-1 text-xs text-red-600 font-medium">Please enter your place of birth.</p>
+          </div>
+
+          <!-- Submit Button -->
+          <div class="col-span-1 md:col-span-2 flex justify-center mt-4">
+            <button 
+              type="submit" 
+              id="submit-btn"
+              class="px-12 h-11 bg-[#7A3F1F] hover:bg-[#5A2E16] text-white font-semibold text-sm rounded shadow transition-colors cursor-pointer flex items-center justify-center gap-2"
+            >
+              <span id="submit-text">Submit</span>
+              <svg id="submit-spinner" class="hidden animate-spin h-4 w-4 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+              </svg>
+            </button>
+          </div>
+
         </form>
+
       </div>
 
-      <!-- Result Panel -->
-      {result && (
-        <div class="mt-8 animate-[slide-up_0.6s_ease-out_both]">
-          <!-- Zodiac Sign Result -->
-          <div class="bg-primary text-on-primary rounded-xl p-8 md:p-10 text-center mb-6 shadow-level4">
-            <span class="text-6xl md:text-7xl block mb-4">{zodiacSymbols[result.zodiacSign] || '✦'}</span>
-            <div class="font-mono text-xs text-on-primary/50 uppercase tracking-wider mb-2">Your Zodiac Sign</div>
-            <h2 class="font-display text-3xl md:text-4xl font-semibold tracking-[-1.28px]">{result.zodiacSign}</h2>
-            <p class="mt-2 text-sm text-on-primary/70">Hello, {result.name}. Your cosmic alignment has been computed.</p>
-          </div>
+      <!-- Right Column: Wear guidelines table -->
+      <div class="lg:col-span-5 bg-white border border-[#e5dec9] rounded-lg shadow-sm p-6">
+        
+        <h2 class="font-serif text-lg text-gray-900 mb-5 font-semibold text-center border-b border-[#FAF6F0] pb-3">
+          Suggested Finger to wear Gemstones
+        </h2>
 
-          <!-- Gemstone Recommendation Card -->
-          {result.rule && (
-            <div class="bg-canvas border border-hairline rounded-xl shadow-level4 overflow-hidden">
-              <div class="p-8 md:p-10">
-                <div class="font-mono text-xs text-mute uppercase tracking-wider mb-3">Recommended Gemstone</div>
-                
-                <div class="flex flex-col md:flex-row gap-6">
-                  <!-- Gemstone Image -->
-                  {result.rule.gemstoneId?.imageUrl && (
-                    <div class="w-32 h-32 md:w-40 md:h-40 rounded-lg bg-canvas-soft-2 overflow-hidden shrink-0 shadow-level2 flex items-center justify-center">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="border-b border-gray-100 text-[10px] text-gray-400 font-semibold uppercase tracking-wider">
+                <th class="py-2.5 px-2">Gems</th>
+                <th class="py-2.5 px-2">Gems Name</th>
+                <th class="py-2.5 px-2">Finger to wear</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-gray-50">
+              {gemstoneWearGuidelines.map((item) => (
+                <tr class="align-middle">
+                  <!-- Gem Image Circle -->
+                  <td class="py-3 px-2">
+                    <div class="h-9 w-9 rounded-full bg-gray-50 border border-gray-100 overflow-hidden flex items-center justify-center">
                       <img 
-                        src={result.rule.gemstoneId.imageUrl} 
-                        alt={result.rule.gemstoneId.name}
-                        class="w-full h-full object-contain p-4"
+                        src={`/gemstones/${item.file}`} 
+                        alt={item.name} 
+                        class="h-7 w-7 object-contain"
                       />
                     </div>
-                  )}
+                  </td>
                   
-                  <!-- Details -->
-                  <div class="flex-1">
-                    <h3 class="font-display text-2xl font-semibold text-primary tracking-[-0.96px]">
-                      {result.rule.gemstoneId?.name || 'Unknown Gemstone'}
-                    </h3>
-                    <div class="flex items-center gap-2 mt-1">
-                      <span class="text-xs font-mono text-mute">Ruling Planet:</span>
-                      <span class="text-xs font-semibold text-link">{result.rule.gemstoneId?.planet}</span>
-                    </div>
-                    
-                    <p class="mt-3 text-sm text-body leading-relaxed">{result.rule.explanation}</p>
-
-                    <!-- Benefits -->
-                    {result.rule.gemstoneId?.benefits && (
-                      <div class="mt-4 flex flex-wrap gap-2">
-                        {result.rule.gemstoneId.benefits.map(benefit => (
-                          <span class="text-xs font-medium px-2.5 py-1 bg-link-bg-soft text-link rounded-full border border-link/10">
-                            {benefit}
-                          </span>
-                        ))}
-                      </div>
-                    )}
-
-                    <!-- Price Range -->
-                    {result.rule.gemstoneId?.priceRange && (
-                      <div class="mt-4 pt-3 border-t border-hairline">
-                        <span class="text-xs font-mono text-mute">Estimated Price: </span>
-                        <span class="text-sm font-semibold text-primary">{result.rule.gemstoneId.priceRange}</span>
-                      </div>
-                    )}
-                  </div>
-                </div>
-              </div>
-            </div>
-          )}
+                  <!-- Gem Name -->
+                  <td class="py-3 px-2 text-xs font-semibold text-gray-800">
+                    {item.name}
+                  </td>
+                  
+                  <!-- Wear Finger -->
+                  <td class="py-3 px-2 text-xs text-gray-600">
+                    {item.finger}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </div>
-      )}
+
+      </div>
 
     </div>
-  </section>
+
+    <!-- Result Panel -->
+    {result && (
+      <div class="max-w-[1300px] mx-auto mt-12 animate-[slide-up_0.6s_ease-out_both] border-t border-[#e5dec9] pt-10">
+        
+        <div class="text-center mb-6">
+          <h2 class="font-serif text-2xl font-semibold text-[#7A3F1F]">Your Calculation Report</h2>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-12 gap-8 items-stretch max-w-4xl mx-auto">
+          
+          <!-- Zodiac Badge -->
+          <div class="md:col-span-4 bg-[#7A3F1F] text-white rounded-lg p-6 flex flex-col items-center justify-center text-center shadow-sm">
+            <span class="text-6xl mb-3">{zodiacSymbols[result.zodiacSign] || '✦'}</span>
+            <div class="font-mono text-[10px] text-white/50 uppercase tracking-wider mb-1">Your Zodiac Sign</div>
+            <h3 class="font-serif text-2xl font-semibold leading-tight">{result.zodiacSign}</h3>
+            <p class="mt-2 text-xs text-white/70">Calculated for {result.name}</p>
+          </div>
+
+          <!-- Gemstone suggestion -->
+          <div class="md:col-span-8 bg-white border border-[#e5dec9] rounded-lg p-6 flex flex-col justify-between shadow-sm">
+            {result.rule ? (
+              <div>
+                <span class="text-[10px] font-bold text-gray-400 uppercase tracking-wider block mb-1">Recommended Gemstone</span>
+                <div class="flex items-center gap-3 mb-4">
+                  <h4 class="font-serif text-xl font-bold text-gray-900">{result.rule.gemstoneId?.name || 'Unknown Gem'}</h4>
+                  <span class="text-xs px-2 py-0.5 bg-amber-50 text-amber-900 rounded font-semibold border border-amber-100">
+                    Planet: {result.rule.gemstoneId?.planet}
+                  </span>
+                </div>
+                
+                <p class="text-xs text-gray-600 leading-relaxed mb-4">{result.rule.explanation}</p>
+                
+                {result.rule.gemstoneId?.benefits && (
+                  <div class="flex flex-wrap gap-1.5 mb-4">
+                    {result.rule.gemstoneId.benefits.map(benefit => (
+                      <span class="text-[10px] font-medium px-2 py-0.5 bg-amber-50 text-[#7A3F1F] rounded-full border border-amber-100/50">
+                        {benefit}
+                      </span>
+                    ))}
+                  </div>
+                )}
+                
+                {result.rule.gemstoneId?.priceRange && (
+                  <div class="pt-3 border-t border-gray-100 flex justify-between items-center text-xs">
+                    <span class="text-gray-400">Estimated value range:</span>
+                    <span class="font-bold font-mono text-gray-900">{result.rule.gemstoneId.priceRange}</span>
+                  </div>
+                )}
+              </div>
+            ) : (
+              <div class="flex items-center justify-center h-full text-center text-sm text-gray-400">
+                No active recommendation rule found. Please contact the advisor panel.
+              </div>
+            )}
+          </div>
+
+        </div>
+
+      </div>
+    )}
+
+  </div>
+
+  <!-- Sticky Floating WhatsApp Button -->
+  <a 
+    href="https://wa.me/919876543210?text=Hi%20AstraGem,%20I'm%20interested%20in%20a%20personalized%20gemstone%20consultation!" 
+    target="_blank" 
+    rel="noopener noreferrer" 
+    class="fixed bottom-6 right-6 z-50 inline-flex items-center gap-2 px-4 py-2.5 bg-[#25D366] hover:bg-[#20ba56] text-white font-semibold text-xs rounded-full shadow-lg hover:scale-105 transition-all duration-300 group cursor-pointer"
+  >
+    <svg class="h-4.5 w-4.5 fill-current" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">
+      <path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946C.06 5.348 5.397.01 12.008.01c3.202.001 6.212 1.246 8.477 3.514 2.266 2.268 3.507 5.28 3.505 8.484-.004 6.657-5.34 11.997-11.953 11.997-2.005-.001-3.973-.502-5.724-1.455L0 24zm6.49-4.22c1.657.986 3.284 1.487 4.9.18 5.253.18 9.511-4.058 9.513-9.444.001-2.597-1.01-5.038-2.846-6.876C16.27 1.803 13.832.785 11.238.785c-5.253 0-9.513 4.256-9.515 9.447-.001 1.95.513 3.85 1.492 5.534l-.98 3.58 3.68-.962-.358-.182zm11.248-6.41c-.303-.15-1.793-.882-2.072-.984-.279-.102-.482-.153-.685.15-.204.304-.787.984-.965 1.187-.177.203-.355.228-.658.077-.303-.15-1.28-.472-2.437-1.503-.9-.8-1.507-1.79-1.284-2.17.223-.38.024-.585-.127-.735-.136-.135-.303-.354-.455-.531-.15-.177-.2-.303-.303-.505-.102-.203-.05-.38-.025-.531.025-.15.203-.482.303-.684.102-.203.136-.355.204-.482.067-.128.034-.24-.017-.342-.05-.102-.482-1.16-.66-1.593-.172-.416-.343-.36-.482-.36h-.41c-.135 0-.356.05-.543.253-.187.203-.715.7-.715 1.706 0 1.007.73 1.98 1.83 2.115 1.1.135 2.158-.8 3.21-1.253.303-.127.575-.126.79-.09.24.037.73.298.835.586.1.287.1.53.05.684-.05.15-.203.228-.506.38z"/>
+    </svg>
+    Chat Now
+  </a>
 
 </PublicLayout>
 
 <script>
   (() => {
-    const form = document.getElementById('recommend-form');
-    const nameInput = document.getElementById('name');
-    const dobInput = document.getElementById('dob');
+    const form = document.getElementById('recommend-form') as HTMLFormElement | null;
+    const nameInput = document.getElementById('name') as HTMLInputElement | null;
+    const emailInput = document.getElementById('email') as HTMLInputElement | null;
+    const phoneInput = document.getElementById('phone') as HTMLInputElement | null;
+    const weightInput = document.getElementById('weight') as HTMLInputElement | null;
+    const dobInput = document.getElementById('dob') as HTMLInputElement | null;
+    const pobInput = document.getElementById('pob') as HTMLInputElement | null;
+
     const nameError = document.getElementById('name-error');
+    const emailError = document.getElementById('email-error');
+    const phoneError = document.getElementById('phone-error');
+    const weightError = document.getElementById('weight-error');
     const dobError = document.getElementById('dob-error');
-    const submitBtn = document.getElementById('submit-btn');
+    const pobError = document.getElementById('pob-error');
+
+    const submitBtn = document.getElementById('submit-btn') as HTMLButtonElement | null;
     const submitText = document.getElementById('submit-text');
-    const submitIcon = document.getElementById('submit-icon');
     const submitSpinner = document.getElementById('submit-spinner');
 
-    // Clear inline errors on input
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+    // Reset error states on user input
     nameInput?.addEventListener('input', () => {
       nameError?.classList.add('hidden');
-      nameInput?.classList.remove('border-error');
+      nameInput?.classList.remove('border-red-500');
+    });
+    emailInput?.addEventListener('input', () => {
+      emailError?.classList.add('hidden');
+      emailInput?.classList.remove('border-red-500');
+    });
+    phoneInput?.addEventListener('input', () => {
+      phoneError?.classList.add('hidden');
+      phoneInput?.classList.remove('border-red-500');
+    });
+    weightInput?.addEventListener('input', () => {
+      weightError?.classList.add('hidden');
+      weightInput?.classList.remove('border-red-500');
     });
     dobInput?.addEventListener('change', () => {
       dobError?.classList.add('hidden');
-      dobInput?.classList.remove('border-error');
+      dobInput?.classList.remove('border-red-500');
+    });
+    pobInput?.addEventListener('input', () => {
+      pobError?.classList.add('hidden');
+      pobInput?.classList.remove('border-red-500');
     });
 
     form?.addEventListener('submit', (e) => {
@@ -236,13 +498,37 @@ const zodiacSymbols = {
 
       if (!nameInput?.value.trim()) {
         nameError?.classList.remove('hidden');
-        nameInput?.classList.add('border-error');
+        nameInput?.classList.add('border-red-500');
+        valid = false;
+      }
+
+      if (!emailInput?.value.trim() || !emailRegex.test(emailInput.value.trim())) {
+        emailError?.classList.remove('hidden');
+        emailInput?.classList.add('border-red-500');
+        valid = false;
+      }
+
+      if (!phoneInput?.value.trim()) {
+        phoneError?.classList.remove('hidden');
+        phoneInput?.classList.add('border-red-500');
+        valid = false;
+      }
+
+      if (!weightInput?.value.trim() || isNaN(Number(weightInput.value.trim())) || Number(weightInput.value.trim()) <= 0) {
+        weightError?.classList.remove('hidden');
+        weightInput?.classList.add('border-red-500');
         valid = false;
       }
 
       if (!dobInput?.value) {
         dobError?.classList.remove('hidden');
-        dobInput?.classList.add('border-error');
+        dobInput?.classList.add('border-red-500');
+        valid = false;
+      }
+
+      if (!pobInput?.value.trim()) {
+        pobError?.classList.remove('hidden');
+        pobInput?.classList.add('border-red-500');
         valid = false;
       }
 
@@ -251,10 +537,12 @@ const zodiacSymbols = {
         return;
       }
 
-      // Show loading state
-      if (submitBtn) submitBtn.disabled = true;
+      // Show loader
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.classList.add('opacity-80', 'cursor-not-allowed');
+      }
       if (submitText) submitText.textContent = 'Computing...';
-      submitIcon?.classList.add('hidden');
       submitSpinner?.classList.remove('hidden');
     });
   })();

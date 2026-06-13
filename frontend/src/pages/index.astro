@@ -1,12 +1,12 @@
 ---
 import PublicLayout from '../layouts/PublicLayout.astro';
-import axios from 'axios';
+import api from '../utils/api';
 import fallbackData from '../config/fallbackData';
 
 // Fetch gemstones for showcase
 let gemstones = [];
 try {
-  const res = await axios.get('http://localhost:5000/api/gemstones');
+  const res = await api.get('/api/gemstones');
   gemstones = res.data.slice(0, 6);
 } catch {
   gemstones = fallbackData.gemstones.slice(0, 6);

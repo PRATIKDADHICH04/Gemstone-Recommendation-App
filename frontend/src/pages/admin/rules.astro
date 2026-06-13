@@ -2,7 +2,7 @@
 import AdminLayout from '../../layouts/AdminLayout.astro';
 
 
-import axios from 'axios';
+import api from '../../utils/api';
 import fallbackData from '../../config/fallbackData';
 
 const token = Astro.cookies.get('token')?.value;
@@ -16,8 +16,8 @@ let successMessage = '';
 // Load data function
 const loadData = async () => {
   try {
-    const rulesRes = await axios.get('http://localhost:5000/api/rules');
-    const gemsRes = await axios.get('http://localhost:5000/api/gemstones');
+    const rulesRes = await api.get('/api/rules');
+    const gemsRes = await api.get('/api/gemstones');
     
     rules = rulesRes.data;
     gemstones = gemsRes.data;
@@ -44,7 +44,7 @@ if (Astro.request.method === 'POST') {
       errorMessage = 'Please provide all details to update the rule.';
     } else {
       try {
-        await axios.put(`http://localhost:5000/api/rules/${ruleId}`, {
+        await api.put(`/api/rules/${ruleId}`, {
           gemstoneId,
           explanation
         }, {
